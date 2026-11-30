@@ -1,34 +1,31 @@
 "use client";
 
-import React, { useMemo, useState, useEffect, ComponentType } from "react";
+import React, { useMemo, useState, ComponentType } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
-  ShoppingCart,
   Users,
   Tag,
-  CreditCard,
-  Plus,
   Shield,
   X,
-  ArrowRightLeft,
   Package,
-  BarChart3,
   Hash,
   Palette,
-  Calculator,
-  Truck,
   ChevronDown,
-  Box,
   PlusCircle,
   Settings,
-  MapPin,
-  ArrowRight,
-  Megaphone,
-  CalendarDays,
+  Store,
+  FileSpreadsheet,
+  CheckCircle,
+  HelpCircle,
+  MessageSquare,
+  UserCheck,
+  Building2,
+  FileText,
+  ShieldCheck,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -41,7 +38,7 @@ import { useAppSelector } from "@/redux/hooks";
 import { selectCurrentUser } from "@/redux/featured/auth/authSlice";
 import { IoColorFill } from "react-icons/io5";
 
-type Role = "admin" | "vendor" | "sr" | "customer" | "user";
+type Role = "admin" | "vendor" | "customer" | "user";
 
 type IconRenderer = ComponentType<{
   className?: string;
@@ -61,26 +58,16 @@ function readUserRole(u: unknown): string | undefined {
   const r = (u as { role?: unknown }).role;
   return typeof r === "string" ? r : undefined;
 }
+
 function normalizeRole(value: unknown): Role {
   if (typeof value !== "string") return "user";
   const v = value.toLowerCase();
   if (["admin", "superadmin", "owner", "root"].includes(v)) return "admin";
-  if (["vendor", "seller", "merchant", "shop_owner"].includes(v))
-    return "vendor";
-  if (
-    [
-      "sr",
-      "sales",
-      "sales_rep",
-      "sales-rep",
-      "sales_representative",
-      "representative",
-    ].includes(v)
-  )
-    return "sr";
+  if (["vendor", "seller", "merchant", "shop_owner"].includes(v)) return "vendor";
   if (["customer", "client", "buyer"].includes(v)) return "customer";
   return "user";
 }
+
 export function AppSidebar({
   isOpen,
   onClose,
@@ -90,29 +77,20 @@ export function AppSidebar({
   const currentUser = useAppSelector(selectCurrentUser);
   const derivedRole = normalizeRole(readUserRole(currentUser));
   const role: Role = roleProp ?? derivedRole;
-  // const role = "sr";
 
   const pathnameRaw = usePathname();
   const pathname = typeof pathnameRaw === "string" ? pathnameRaw : "/";
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`);
 
-  const [openSection, setOpenSection] = useState<string | null>(null);
+  const [openSection, setOpenSection] = useState<string | null>("productManagement");
 
-  const dashboardHref =
-    role === "admin"
-      ? "/admin"
-      : role === "sr"
-        ? "/sr"
-        : role === "vendor"
-          ? "/vendor"
-          : role === "customer"
-            ? "/customer"
-            : "/";
+  const dashboardHref = role === "admin" ? "/admin" : role === "vendor" ? "/vendor" : "/";
 
-  // Admin/Vendor navigation model (unchanged)
+  // Clean B2B Navigation Items
   const navigationItems = useMemo(
     () => ({
+      // Admin: Product Management
       productManagement: [
         {
           icon: Package as IconRenderer,
@@ -120,12 +98,12 @@ export function AppSidebar({
           href: "/admin/all-product",
         },
         {
-          icon: Package as IconRenderer,
+          icon: PlusCircle as IconRenderer,
           label: "Add New Product",
           href: "/admin/add-new-product",
         },
         {
-          icon: Package as IconRenderer,
+          icon: FileText as IconRenderer,
           label: "Draft Products",
           href: "/admin/draft-products",
         },
@@ -139,53 +117,47 @@ export function AppSidebar({
           label: "Tags",
           href: "/admin/tag-management",
         },
-        // {
-        //   icon: Box as IconRenderer,
-        //   label: "Brand",
-        //   href: "/admin/brand-management",
-        // },
-        // {
-        //   icon: Palette as IconRenderer,
-        //   label: "Attributes",
-        //   href: "/admin/product-attributes",
-        // },
         {
-          icon: BarChart3 as IconRenderer,
-          label: "Inventory",
-          href: "/admin/inventory-management",
+          icon: Palette as IconRenderer,
+          label: "Attributes",
+          href: "/admin/product-attributes",
         },
       ],
-      productVendor: [
+
+      // Admin: Vendor Management
+      vendorManagement: [
         {
-          icon: Package as IconRenderer,
-          label: "All Products",
-          href: "/admin/all-product",
+          icon: Store as IconRenderer,
+          label: "All Vendors",
+          href: "/admin/all-vendors",
         },
         {
-          icon: Package as IconRenderer,
-          label: "Add New Product",
-          href: "/admin/add-new-product",
-        },
-      ],
-      WithdrawalsManagement: [
-        {
-          icon: CreditCard as IconRenderer,
-          label: "Withdrawals Manage",
-          href: "/admin/withdrawals",
+          icon: ShieldCheck as IconRenderer,
+          label: "Vendor Tier Management",
+          href: "/admin/vendor-tiers",
         },
       ],
-      orderManagement: [
+
+      // Admin: Buyer & Lead Management
+      buyerManagement: [
         {
-          icon: ShoppingCart as IconRenderer,
-          label: "Orders",
-          href: "/admin/order",
+          icon: Building2 as IconRenderer,
+          label: "All Buyers",
+          href: "/admin/Customers",
         },
         {
-          icon: Shield as IconRenderer,
-          label: "Blocklist",
-          href: "/admin/blocklist",
+          icon: MessageSquare as IconRenderer,
+          label: "Buyer Leads & RFQ",
+          href: "/admin/leads",
+        },
+        {
+          icon: FileSpreadsheet as IconRenderer,
+          label: "Export Users (Excel/Word)",
+          href: "/admin/export-data",
         },
       ],
+
+      // Admin: General & Appearance Settings
       settingManagement: [
         {
           icon: Settings as IconRenderer,
@@ -197,103 +169,24 @@ export function AppSidebar({
           label: "Appearance",
           href: "/admin/settings/appearance",
         },
-        {
-          icon: Tag as IconRenderer,
-          label: "Coupons",
-          href: "/admin/settings/coupons",
-        },
-        {
-          icon: Tag as IconRenderer,
-          label: "Payment Methods Settings",
-          href: "/admin/settings/payment-methods",
-        },
       ],
-      // -------- Courier Management (Separate Section) --------
-      courierManagement: [
+
+      // Vendor: Sourcing & Inquiries
+      vendorInquiries: [
         {
-          icon: Truck as IconRenderer,
-          label: "Courier Dashboard",
-          href: "/admin/courier/dashboard",
-        },
-        // {
-        //   icon: Package as IconRenderer,
-        //   label: "Create Order",
-        //   href: "/admin/courier/create-order",
-        // },
-        // {
-        //   icon: Package as IconRenderer,
-        //   label: "Bulk Orders",
-        //   href: "/admin/courier/bulk-order",
-        // },
-        // {
-        //   icon: MapPin as IconRenderer,
-        //   label: "Track Delivery",
-        //   href: "/admin/courier/track-delivery",
-        // },
-        // {
-        //   icon: ArrowRight as IconRenderer,
-        //   label: "Return Requests",
-        //   href: "/admin/courier/return-requests",
-        // },
-      ],
-      marketingManagement: [
-        {
-          icon: Megaphone as IconRenderer,
-          label: "Campaigns",
-          href: "/admin/campaigns",
+          icon: MessageSquare as IconRenderer,
+          label: "Product Inquiries",
+          href: "/vendor", // Links to Vendor Dashboard Live RFQ timeline & inquiries
         },
         {
-          icon: CalendarDays as IconRenderer,
-          label: "Deals of the Day",
-          href: "/admin/campaigns?type=deal",
-        },
-      ],
-      orderVendor: [
-        {
-          icon: ShoppingCart as IconRenderer,
-          label: "Orders",
-          href: "/admin/order",
+          icon: Building2 as IconRenderer,
+          label: "Buyer Leads",
+          href: "/vendor", // Links to Vendor Dashboard Free Buyer Leads section
         },
       ],
     }),
     []
   );
-
-  // SR items
-  const srOrderItems: ReadonlyArray<{
-    icon: IconRenderer;
-    label: string;
-    href: string;
-  }> = [
-      { icon: ShoppingCart as IconRenderer, label: "Orders", href: "/sr/orders" },
-      {
-        icon: Plus as IconRenderer,
-        label: "Create Order",
-        href: "/sr/create-order",
-      },
-    ];
-
-  const srWalletItems = [
-    {
-      icon: Calculator as IconRenderer,
-      label: "withdrawal Status",
-      href: "/sr/approved-withdrawal",
-    },
-    {
-      icon: PlusCircle as IconRenderer,
-      label: "Create Withdrawal",
-      href: "/sr/create-withdrawal",
-    },
-  ] as const;
-
-  // auto-open SR Orders section if inside any /sr/orders/* route
-  const isInSrOrders =
-    role === "sr" &&
-    (pathname.startsWith("/sr/orders") ||
-      pathname.startsWith("/sr/create-order"));
-  useEffect(() => {
-    if (isInSrOrders) setOpenSection("srOrderManagement");
-  }, [isInSrOrders]);
 
   const renderLink = (href: string, Icon: IconRenderer, label: string) => (
     <Link
@@ -351,7 +244,7 @@ export function AppSidebar({
               "hover:bg-gray-50 px-3 py-2.5",
               isCollapsed ? "justify-center px-2" : "pl-4",
               "text-gray-600 hover:text-gray-900",
-              "group"
+              "group cursor-pointer"
             )}
           >
             <div className="flex items-center gap-3">
@@ -389,7 +282,7 @@ export function AppSidebar({
           <div className="space-y-1 mt-1">
             {items.map((item) => (
               <Link
-                key={`${sectionKey}-${item.href}`}
+                key={`${sectionKey}-${item.href}-${item.label}`}
                 href={item.href}
                 onClick={() => {
                   if (typeof window !== "undefined" && window.innerWidth < 768)
@@ -450,13 +343,13 @@ export function AppSidebar({
         isOpen ? "translate-x-0" : "-translate-x-full",
         "md:translate-x-0 md:static",
         isCollapsed ? "w-11 md:w-16" : "w-64",
-        "overflow-hidden"
+        "overflow-hidden border-r border-gray-100"
       )}
     >
-      {/* Logo */}
+      {/* Brand Logo */}
       <div
         className={cn(
-          "flex items-center gap-3 p-4 bg-white h-16 transition-all duration-300",
+          "flex items-center gap-3 p-4 bg-white h-16 transition-all duration-300 border-b border-gray-100",
           isCollapsed ? "justify-center px-2" : "px-5",
           "shrink-0"
         )}
@@ -464,140 +357,138 @@ export function AppSidebar({
         <Image
           src="https://res.cloudinary.com/duqlhfshv/image/upload/v1789624331/9egz4zxb41-1789409574889-chatgpt-image-sep-15-2026-120009-am-png_yfigeu.webp"
           alt="Logo"
-          width={50}
-          height={50}
-          className="flex-shrink-0 rounded transition-transform duration-300 hover:scale-110"
+          width={40}
+          height={40}
+          className="flex-shrink-0 rounded transition-transform duration-300 hover:scale-105"
         />
         {!isCollapsed && (
-          <h1 className="text-lg font-bold text-black truncate transition-opacity duration-200">
-            RongMaya
-          </h1>
+          <div className="flex flex-col">
+            <span className="text-base font-black tracking-tight text-gray-900">
+              RongMaya
+            </span>
+            <span className="text-[10px] uppercase font-bold tracking-wider text-[#eb1c24]">
+              {role === "vendor" ? "Supplier Portal" : "B2B Marketplace"}
+            </span>
+          </div>
         )}
       </div>
 
-      {/* Mobile Close */}
+      {/* Mobile Drawer Close */}
       {!isCollapsed && (
-        <div className="flex items-center justify-between p-4 md:hidden border-b">
-          <h2 className="text-lg font-bold text-black">Menu</h2>
+        <div className="flex items-center justify-between p-3 md:hidden border-b">
+          <h2 className="text-sm font-bold text-gray-700">Menu</h2>
           <button
             onClick={onClose}
-            className="p-1 rounded-md hover:bg-gray-100 transition-colors duration-200 hover:rotate-90"
+            className="p-1 rounded-md hover:bg-gray-100 transition-colors"
           >
-            <X className="h-6 w-6 text-gray-400 transition-transform duration-300" />
+            <X className="h-5 w-5 text-gray-400" />
           </button>
         </div>
       )}
 
-      <nav className="flex-1 p-2 overflow-y-auto space-y-4 transition-all duration-300 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
-        {/* MAIN / Dashboard */}
+      {/* Navigation Links */}
+      <nav className="flex-1 p-2 overflow-y-auto space-y-4 transition-all duration-300 scrollbar-thin scrollbar-thumb-gray-200">
+        {/* Main Dashboard */}
         <div key="main-section">
           {!isCollapsed && (
-            <h3 className="px-4 py-2 text-left uppercase text-xs font-semibold text-gray-400 tracking-wider transition-opacity duration-200">
+            <h3 className="px-4 py-2 text-left uppercase text-xs font-semibold text-gray-400 tracking-wider">
               MAIN
             </h3>
           )}
           {renderLink(dashboardHref, LayoutDashboard, "Dashboard")}
         </div>
 
-        {/* SR: Dashboard এর নিচে ORDER MANAGEMENT (collapsible) */}
-        {role === "sr" && (
-          <>
-            {/* ORDER MANAGEMENT */}
-            {!isCollapsed && (
-              <h3 className="px-4 py-2 text-left uppercase text-xs font-semibold text-gray-400 tracking-wider">
-                ORDER MANAGEMENT
-              </h3>
-            )}
-            <div className="ml-0">
-              {renderCollapsible(
-                ShoppingCart as IconRenderer,
-                "Orders",
-                srOrderItems,
-                "srOrderManagement"
+        {/* ═══════════════════════════════════════════════════════════════
+            VENDOR SIDEBAR (ISOLATED B2B MERCHANT CONTROL)
+        ═══════════════════════════════════════════════════════════════ */}
+        {role === "vendor" && (
+          <div key="vendor-section" className="space-y-4">
+            <div className="space-y-1">
+              {!isCollapsed && (
+                <h3 className="px-4 py-2 text-left uppercase text-xs font-semibold text-gray-400 tracking-wider">
+                  MERCHANT CATALOG
+                </h3>
               )}
+              {renderLink("/vendor/my-products", Package, "My Products")}
+              {renderLink("/vendor/add-product", PlusCircle, "Add Product")}
+              {renderLink("/vendor/vendor-shop", Store, "Shop Profile & Settings")}
             </div>
 
-            {/* ✅ WALLET */}
-            {!isCollapsed && (
-              <h3 className="px-4 py-2 text-left uppercase text-xs font-semibold text-gray-400 tracking-wider">
-                WALLET
-              </h3>
-            )}
-            <div className="ml-0">
-              {renderCollapsible(
-                CreditCard as IconRenderer,
-                "Wallet",
-                srWalletItems,
-                "srWallet"
+            <div className="space-y-1">
+              {!isCollapsed && (
+                <h3 className="px-4 py-2 text-left uppercase text-xs font-semibold text-gray-400 tracking-wider">
+                  INQUIRIES & SOURCING
+                </h3>
               )}
+              {renderLink("/vendor", MessageSquare, "Product Inquiries")}
+              {renderLink("/vendor", Building2, "Buyer Inquiries")}
             </div>
-          </>
+          </div>
         )}
 
-        {/* Admin: আগের মত পুরো মেনু */}
+        {/* ═══════════════════════════════════════════════════════════════
+            ADMIN SIDEBAR (B2B PLATFORM MANAGEMENT)
+        ═══════════════════════════════════════════════════════════════ */}
         {role === "admin" && (
           <>
-            <div key="product-management" className="space-y-2">
+            {/* 1. Product Management */}
+            <div key="product-management" className="space-y-1">
               {!isCollapsed && (
-                <h3 className="px-4 py-2 text-left uppercase text-xs font-semibold text-gray-400 tracking-wider transition-opacity duration-200">
+                <h3 className="px-4 py-2 text-left uppercase text-xs font-semibold text-gray-400 tracking-wider">
                   PRODUCT MANAGEMENT
                 </h3>
               )}
-              <div className="ml-1">
-                {renderCollapsible(
-                  Package,
-                  "Products",
-                  navigationItems.productManagement.slice(0, 3),
-                  "productManagement"
-                )}
-                {renderLink("/admin/category-management", Hash, "Categories")}
-                {renderLink("/admin/tag-management", Tag, "Tags")}
-                {/* {renderLink("/admin/brand-management", Box, "Brand")} */}
-                {renderLink("/admin/product-attributes", Palette, "Attributes")}
-                {renderLink(
-                  "/admin/inventory-management",
-                  BarChart3,
-                  "Inventory"
-                )}
-              </div>
-            </div>
-
-            <div>
-              {renderSection(
-                "WITHDRAWALS MANAGEMENT",
-                navigationItems.WithdrawalsManagement
+              {renderCollapsible(
+                Package,
+                "Products",
+                navigationItems.productManagement,
+                "productManagement"
               )}
             </div>
 
-            <div className="ml-1">
-              {renderSection(
-                "ORDER MANAGEMENT",
-                navigationItems.orderManagement
-              )}
-            </div>
-
-            <div className="ml-1">
-              {renderSection("SETTING", navigationItems.settingManagement)}
-            </div>
-            <div className="ml-1">
-              {renderSection(
-                "MARKETING",
-                navigationItems.marketingManagement
-              )}
-            </div>
-            <div className="ml-1">
-              {renderSection("COURIER MANAGEMENT", navigationItems.courierManagement)}
-            </div>
-
-            <div key="user-control-section" className="space-y-2">
+            {/* 2. Vendor Management */}
+            <div key="vendor-management" className="space-y-1">
               {!isCollapsed && (
-                <h3 className="px-4 py-2 text-left uppercase text-xs font-semibold text-gray-400 tracking-wider transition-opacity duration-200">
+                <h3 className="px-4 py-2 text-left uppercase text-xs font-semibold text-gray-400 tracking-wider">
+                  VENDOR MANAGEMENT
+                </h3>
+              )}
+              {renderCollapsible(
+                Store,
+                "Vendor Management",
+                navigationItems.vendorManagement,
+                "vendorManagement"
+              )}
+            </div>
+
+            {/* 3. Buyer & Lead Management */}
+            <div key="buyer-management" className="space-y-1">
+              {!isCollapsed && (
+                <h3 className="px-4 py-2 text-left uppercase text-xs font-semibold text-gray-400 tracking-wider">
+                  BUYER MANAGEMENT
+                </h3>
+              )}
+              {renderCollapsible(
+                Building2,
+                "Buyer & Inquiries",
+                navigationItems.buyerManagement,
+                "buyerManagement"
+              )}
+            </div>
+
+            {/* 4. Settings */}
+            <div key="setting-management" className="space-y-1">
+              {renderSection("SETTINGS", navigationItems.settingManagement)}
+            </div>
+
+            {/* 5. User Control */}
+            <div key="user-control-section" className="space-y-1">
+              {!isCollapsed && (
+                <h3 className="px-4 py-2 text-left uppercase text-xs font-semibold text-gray-400 tracking-wider">
                   USER CONTROL
                 </h3>
               )}
-              <div className="ml-1">
-                {renderLink("/admin/all-users", Users, "All users")}
-              </div>
+              {renderLink("/admin/all-users", Users, "All Users")}
             </div>
           </>
         )}

@@ -45,10 +45,11 @@ export default function VariantManager({ form }: { form: any }) {
     const combinations = generate(0, {});
     const newVariants = combinations.map((comb) => ({
       attributes: comb,
+      sku: "",
+      image: "",
       price: 0,
       salePrice: 0,
-      quantity: 10,
-      sku: "",
+      quantity: 0,
     }));
 
     replaceVariants(newVariants);
@@ -130,65 +131,30 @@ export default function VariantManager({ form }: { form: any }) {
                 .join(" | ");
 
               return (
-                <div key={field.id} className="border p-4 rounded-md bg-gray-50 flex gap-4 flex-wrap">
-                  <div className="w-full mb-2 font-medium text-gray-700">{attrString}</div>
+                <div key={field.id} className="border p-4 rounded-md bg-gray-50 flex gap-4 flex-wrap items-center">
+                  <div className="w-full mb-1 font-semibold text-gray-800 text-sm">{attrString}</div>
 
-                  <FormField
-                    control={form.control}
-                    name={`variants.${idx}.price`}
-                    render={({ field }) => (
-                      <FormItem className="w-32">
-                        <FormLabel>Price</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            {...field}
-                            onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
-                          />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name={`variants.${idx}.salePrice`}
-                    render={({ field }) => (
-                      <FormItem className="w-32">
-                        <FormLabel>Sale Price</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            {...field}
-                            onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
-                          />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name={`variants.${idx}.quantity`}
-                    render={({ field }) => (
-                      <FormItem className="w-32">
-                        <FormLabel>Quantity</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            {...field}
-                            onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
-                          />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
                   <FormField
                     control={form.control}
                     name={`variants.${idx}.sku`}
                     render={({ field }) => (
                       <FormItem className="flex-1 min-w-[200px]">
-                        <FormLabel>SKU (Optional)</FormLabel>
+                        <FormLabel>Variant SKU (Optional)</FormLabel>
                         <FormControl>
-                          <Input {...field} placeholder="Variant SKU" />
+                          <Input {...field} placeholder="e.g. VAR-BLK-XL" />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name={`variants.${idx}.image`}
+                    render={({ field }) => (
+                      <FormItem className="flex-1 min-w-[200px]">
+                        <FormLabel>Variant Image URL (Optional)</FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="https://..." />
                         </FormControl>
                       </FormItem>
                     )}

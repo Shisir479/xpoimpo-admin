@@ -7,7 +7,7 @@ import slugify from "slugify";
 import { useForm, SubmitHandler, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Save } from "lucide-react";
+import { Save, Plus, Trash2, Layers, FileText, Package, DollarSign, Image as ImageIcon, Tags } from "lucide-react";
 
 import { Button } from "../ui/button";
 import { ImageUploader } from "../shared/ImageUploader";
@@ -20,7 +20,6 @@ import {
   FormMessage,
 } from "../ui/form";
 import { Input } from "../ui/input";
-import { Textarea } from "../ui/textarea";
 import {
   Select,
   SelectContent,
@@ -32,14 +31,10 @@ import { Checkbox } from "../ui/checkbox";
 import MultipleSelector from "../ui/multiselect";
 
 import { useGetAllCategoriesQuery } from "@/redux/featured/categories/categoryApi";
-
-import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { selectTags, setTags } from "@/redux/featured/tags/tagsSlice";
-import {
-  selectCategories,
-  setCategories,
-} from "@/redux/featured/categories/categorySlice";
-import { updateProductZodSchema } from "./formSchema"; // Assuming this path is correct
+import { useAppDispatch } from "@/redux/hooks";
+import { setTags } from "@/redux/featured/tags/tagsSlice";
+import { setCategories } from "@/redux/featured/categories/categorySlice";
+import { updateProductZodSchema } from "./formSchema";
 import {
   useGetPaginatedAdminProductsQuery,
   useGetSingleProductQuery,
@@ -47,14 +42,8 @@ import {
 } from "@/redux/featured/products/productsApi";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
-import { useGetAllShopsQuery } from "@/redux/featured/shop/shopApi";
-import { selectBrands, setBrands } from "@/redux/featured/brands/brandsSlice";
-import { selectShops, setShops } from "@/redux/featured/shop/shopSlice";
 import { useGetAllTagsQuery } from "@/redux/featured/tags/tagsApi";
 import RichTextEditor from "../editor/RichTextEditor";
-import { setProducts } from "@/redux/featured/products/productSlice";
-import { Product } from "@/types/Product";
-import { useGetAllBrandsQuery } from "@/redux/featured/brands/brandsApi";
 import VariantManager from "./VariantManager";
 import { FeaturesManager, CareInstructionsManager } from "./DynamicFieldsManager";
 
@@ -65,404 +54,286 @@ export type Option = {
 };
 
 const FormSkeleton = () => (
-  <div className="flex justify-center items-center h-screen">
-    <div className="text-lg font-semibold">Loading Form...</div>
+  <div className="flex justify-center items-center h-64">
+    <div className="text-sm font-semibold text-gray-500 animate-pulse">Loading Product Form...</div>
   </div>
 );
 
 type ProductFormValues = z.infer<typeof updateProductZodSchema>;
 
 export default function EditProductForm({ id }: { id: string }) {
-  const [isLoading, setIsLoading] = useState(true);
   const [description, setDescription] = useState("");
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 3000);
-    return () => clearTimeout(timer);
-  }, []);
-
   const router = useRouter();
   const dispatch = useAppDispatch();
-
-  // const { data: editableProduct, isLoading: isProductLoading } =
-  //   useGetSingleProductQuery(id);
-  const { data: editableProduct, isLoading: isProductLoading } =
-    useGetSingleProductQuery(id, { refetchOnMountOrArgChange: true });
-
-  const [updateProduct, { isLoading: isUpdating }] = useUpdateProductMutation();
-
-  const { data: categoriesDatau, isLoading: isCategoriesLoading } =
-    useGetAllCategoriesQuery(undefined);
-  const { data: tagsDatau, isLoading: isTagsLoading } =
-    useGetAllTagsQuery(undefined);
-  const { data: brandsu, isLoading: isBrandsLoading } =
-    useGetAllBrandsQuery(undefined);
-  useGetAllBrandsQuery(undefined);
+  const [updateProduct] = useUpdateProductMutation();
+  const { data: editableProduct, isLoading: isProductLoading } = useGetSingleProductQuery(id);
+  const { data: categoriesData, isLoading: isCategoriesLoading } = useGetAllCategoriesQuery(undefined);
+  const { data: tagsData, isLoading: isTagsLoading } = useGetAllTagsQuery(undefined);
   const [productsLimit, setProductsLimit] = useState(10);
   const { data: allProductsResp, isLoading: isProductsLoading } =
     useGetPaginatedAdminProductsQuery({ limit: productsLimit });
-  const allProducts = allProductsResp?.data || [];
-  const hasMoreProducts = allProductsResp?.meta?.total > allProducts.length;
-  const { data: shopDatau, isLoading: isShopDataLoading } =
-    useGetAllShopsQuery();
 
-  useEffect(() => {
-    if (tagsDatau) {
-      dispatch(setTags(tagsDatau));
-    }
-    if (categoriesDatau) {
-      dispatch(setCategories(categoriesDatau));
-    }
-    if (brandsu) {
-      dispatch(setBrands(brandsu));
-    }
-    if (shopDatau) {
-      dispatch(setShops(shopDatau));
-    }
-  }, [dispatch, tagsDatau, categoriesDatau, brandsu, shopDatau]);
-
-  const categoriesData = useAppSelector(selectCategories);
-  const tagsData = useAppSelector(selectTags);
-  const brands = useAppSelector(selectBrands);
-  const shopData = useAppSelector(selectShops);
+  const allProducts = allProductsResp?.data ?? [];
+  const hasMoreProducts = allProducts.length < (allProductsResp?.meta?.total ?? 0);
 
   const [featuredImage, setFeaturedImage] = useState<File | null>(null);
   const [galleryImage, setGalleryImage] = useState<File[]>([]);
-  const [deletedImages, setDeletedImages] = useState<[]>([]);
+  const [deletedImages, setDeletedImages] = useState<string[]>([]);
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(updateProductZodSchema),
-    mode: "onChange",
+    defaultValues: {
+      brandAndCategories: { categories: [], tags: [] },
+      description: { name: "", slug: "", unit: "Piece", description: "", status: "publish" },
+      productType: "simple",
+      productInfo: {
+        moq: 1,
+        sku: "",
+        supplyCapacity: "",
+        sampleAvailable: false,
+        customizationAvailable: false,
+        countryOfOrigin: "Bangladesh",
+        leadTime: "",
+        width: "",
+        height: "",
+        length: "",
+        weight: "",
+        packagingDetails: "",
+        price: null,
+        currency: "BDT",
+        priceUnit: "Piece",
+        showPrice: true,
+        negotiable: false,
+        status: "publish",
+      },
+      specifications: [{ key: "", value: "" }],
+      commission: { regularType: "percentage", regularValue: 0, retailType: "percentage", retailValue: 0 },
+      isFeatured: false,
+      isTopProduct: false,
+      sortOrder: 0,
+      relatedProducts: [],
+      productHighlights: [],
+      featuresAndBenefits: [],
+      careInstructions: [],
+    },
   });
-
-  const isReady = editableProduct && brands && shopData;
-
-  useEffect(() => {
-    if (isReady) {
-      const product = editableProduct as any;
-
-      const defaultValues = {
-        shopId: product.shopId,
-        featuredImg: product.featuredImg,
-        gallery: product.gallery,
-        video: product.video || "",
-        brandAndCategories: {
-          // brand: product.brandAndCategories.brand?._id || "",
-          categories: product.brandAndCategories.categories.map(
-            (cat: any) => cat._id
-          ),
-          tags: product.brandAndCategories.tags.map((tag: any) => tag._id),
-        },
-        description: {
-          name: product.description.name,
-          slug: product.description.slug,
-          unit: product.description.unit,
-          description: product.description.description,
-          status: product.description.status,
-        },
-        productInfo: {
-          price: product.productInfo.price,
-          salePrice: product.productInfo.salePrice || 0,
-          wholeSalePrice: product.productInfo.wholeSalePrice || 0,
-          quantity: product.productInfo.quantity,
-          sku: product.productInfo.sku,
-          width: product.productInfo.width || "",
-          height: product.productInfo.height || "",
-          length: product.productInfo.length || "",
-          isExternal: product.productInfo.isExternal || false,
-          external: {
-            productUrl: product.productInfo.external?.productUrl || "",
-            buttonLabel: product.productInfo.external?.buttonLabel || "Buy now",
-          },
-          status: product.description.status,
-        },
-        commission: {
-          regularType: product.commission?.regularType || "percentage",
-          regularValue: product.commission?.regularValue ?? 0,
-          retailType: product.commission?.retailType || "percentage",
-          retailValue: product.commission?.retailValue ?? 0,
-        },
-        isFeatured: product.isFeatured || false,
-        isTopProduct: product.isTopProduct || false,
-        sortOrder: product.sortOrder || 0,
-        relatedProducts: product.relatedProducts
-          ? product.relatedProducts.map((p: any) => p._id || p)
-          : [],
-        specifications:
-          product?.specifications && product?.specifications.length > 0
-            ? product?.specifications
-            : [{ key: "", value: "" }],
-        productType: product.productType || "simple",
-        attributes: product.attributes || [],
-        variants: product.variants || [],
-        productHighlights: product.productHighlights || [],
-        featuresAndBenefits: product.featuresAndBenefits || [],
-        careInstructions: product.careInstructions || [],
-      };
-      setDescription(product.description.description);
-      form.reset(defaultValues as any);
-    }
-  }, [editableProduct, form, isReady]);
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
     name: "specifications",
   });
 
-  const isExternalProduct = form.watch("productInfo.isExternal");
+  // Populate data when editableProduct arrives
+  useEffect(() => {
+    if (editableProduct?.data) {
+      const p = editableProduct.data;
+      const defaultVals: any = {
+        video: p.video || "",
+        brandAndCategories: {
+          categories: (p.brandAndCategories?.categories || []).map((c: any) => c._id || c),
+          tags: (p.brandAndCategories?.tags || []).map((t: any) => t._id || t),
+        },
+        description: {
+          name: p.description?.name || "",
+          slug: p.description?.slug || "",
+          unit: p.description?.unit || "Piece",
+          description: p.description?.description || "",
+          status: p.description?.status || "publish",
+        },
+        productInfo: {
+          moq: p.productInfo?.moq || 1,
+          sku: p.productInfo?.sku || "",
+          supplyCapacity: p.productInfo?.supplyCapacity || "",
+          sampleAvailable: p.productInfo?.sampleAvailable || false,
+          customizationAvailable: p.productInfo?.customizationAvailable || false,
+          countryOfOrigin: p.productInfo?.countryOfOrigin || "Bangladesh",
+          leadTime: p.productInfo?.leadTime || "",
+          width: p.productInfo?.width || "",
+          height: p.productInfo?.height || "",
+          length: p.productInfo?.length || "",
+          weight: p.productInfo?.weight || "",
+          packagingDetails: p.productInfo?.packagingDetails || "",
+          price: p.productInfo?.price ?? null,
+          currency: p.productInfo?.currency || "BDT",
+          priceUnit: p.productInfo?.priceUnit || "Piece",
+          showPrice: p.productInfo?.showPrice !== undefined ? p.productInfo.showPrice : true,
+          negotiable: p.productInfo?.negotiable || false,
+          status: p.description?.status || "publish",
+        },
+        productType: p.productType || "simple",
+        attributes: p.attributes || [],
+        variants: p.variants || [],
+        specifications: p.specifications?.length ? p.specifications : [{ key: "", value: "" }],
+        productHighlights: p.productHighlights || [],
+        featuresAndBenefits: p.featuresAndBenefits || [],
+        careInstructions: p.careInstructions || [],
+        isFeatured: p.isFeatured || false,
+        isTopProduct: p.isTopProduct || false,
+        sortOrder: p.sortOrder || 0,
+        relatedProducts: (p.relatedProducts || []).map((r: any) => r._id || r),
+      };
+      setDescription(p.description?.description || "");
+      form.reset(defaultVals);
+    }
+  }, [editableProduct, form]);
 
   const onSubmit: SubmitHandler<ProductFormValues> = async (data) => {
-    const submitToast = toast.loading("Submiting Product...");
+    const submitToast = toast.loading("Updating Product...");
     try {
       const formData = new FormData();
+      if (featuredImage) formData.append("featuredImgFile", featuredImage);
+      if (galleryImage.length) galleryImage.forEach((file) => formData.append("galleryImagesFiles", file));
 
-      if (featuredImage) {
-        formData.append("featuredImgFile", featuredImage);
-      }
+      const sanitizedAttributes = data.attributes?.map((attr) => ({
+        ...attr,
+        values: attr.values.map((v) => v.trim()).filter(Boolean),
+      }));
 
-      if (galleryImage && galleryImage.length > 0) {
-        galleryImage.forEach((file) => {
-          formData.append("galleryImagesFiles", file);
-        });
-      }
-
-      const newFormData = {
+      const payload = {
         ...data,
         productHighlights: data.productHighlights || [],
         featuresAndBenefits: data.featuresAndBenefits || [],
         careInstructions: data.careInstructions || [],
-        deletedImages: deletedImages,
+        attributes: sanitizedAttributes,
+        deletedImages,
         description: {
           ...data.description,
-          description: description,
+          description,
           status: data.productInfo.status,
         },
       };
 
-      console.log("PAYLOAD BEING SENT:", newFormData);
-
-      if (newFormData) {
-        formData.append("data", JSON.stringify(newFormData));
-      }
-
-      const res = await updateProduct({ id, formData }).unwrap();
-      toast.success("Product Updated successfully!", { id: submitToast });
-
-      form.reset();
+      formData.append("data", JSON.stringify(payload));
+      await updateProduct({ id, formData }).unwrap();
+      toast.success("Product updated successfully!", { id: submitToast });
       router.push("/admin/all-product");
-      setFeaturedImage(null);
-      setGalleryImage([]);
     } catch (error: any) {
-      const errorMessage =
-        error?.data?.errorSources?.[0]?.message ||
-        error?.data?.message ||
-        error?.message ||
-        "Something went wrong!";
-      toast.error(errorMessage, { id: submitToast });
+      toast.error(error?.data?.message || "Failed to update product", { id: submitToast });
     }
   };
 
-  const onErrors = (errors: any) => { };
+  useEffect(() => {
+    if (tagsData) dispatch(setTags(tagsData));
+    if (categoriesData) dispatch(setCategories(categoriesData));
+  }, [dispatch, tagsData, categoriesData]);
 
   const simplifiedCategories: Option[] =
-    categoriesData?.map((cat: any) => ({
-      value: cat._id,
-      label: cat.name,
-    })) ?? [];
+    categoriesData?.map((cat: any) => ({ value: cat._id, label: cat.name })) ?? [];
 
   const simplifiedTags: Option[] =
-    tagsData?.data?.map((tag: any) => ({
-      value: tag._id,
-      label: tag.name,
-    })) ?? [];
+    tagsData?.data?.map((tag: any) => ({ value: tag._id, label: tag.name })) ?? [];
 
   const simplifiedProducts: Option[] =
-    allProducts?.map((prod: any) => ({
-      value: prod._id,
-      label: prod.description?.name || "Unnamed Product",
-    })) ?? [];
+    allProducts?.map((prod: any) => ({ value: prod._id, label: prod.description?.name || "Product" })) ?? [];
 
-  if (!isReady) return <FormSkeleton />;
-  if (isLoading) return <FormSkeleton />;
+  if (isProductLoading) return <FormSkeleton />;
 
   return (
     <Form {...form}>
-      <form
-        id="addProductForm"
-        onSubmit={form.handleSubmit(onSubmit, onErrors)}
-        className="grid grid-cols-1 xl:grid-cols-2 gap-6 2xl:gap-16"
-      >
-        {/* LEFT COLUMN */}
-        <div className="space-y-6 bg-white p-6 rounded-xl shadow-sm">
-          {/* Basic Details */}
-          <div className="space-y-4">
-            <h2 className="text-xl font-semibold">Basic Details</h2>
-            <FormField
-              control={form.control}
-              name="description.name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Product Name</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="Enter product name"
-                      {...field}
-                      onChange={(e) => {
-                        field.onChange(e);
-                        const newSlug = slugify(e.target.value, {
-                          lower: true,
-                          strict: true,
-                        });
-                        form.setValue("description.slug", newSlug, {
-                          shouldValidate: true,
-                        });
-                      }}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="description.slug"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Slug</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Auto-generated slug" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+      <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* MAIN COLUMN */}
+        <div className="lg:col-span-8 space-y-6">
+          {/* Card 1: General Info */}
+          <div className="bg-white rounded-xl border border-gray-200/90 shadow-xs p-6 space-y-5">
+            <div className="flex items-center gap-2 pb-3 border-b border-gray-100">
+              <FileText className="w-5 h-5 text-[#eb1c24]" />
+              <h2 className="text-base font-bold text-gray-900">General Product Information</h2>
+            </div>
 
-            <FormField
-              control={form.control}
-              name="productType"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Product Type</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="description.name"
+                render={({ field }) => (
+                  <FormItem className="sm:col-span-2">
+                    <FormLabel className="text-xs font-bold text-gray-700 uppercase">Product Title *</FormLabel>
                     <FormControl>
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Select Product Type" />
-                      </SelectTrigger>
+                      <Input
+                        placeholder="Product title"
+                        className="h-10 text-sm"
+                        {...field}
+                        onChange={(e) => {
+                          field.onChange(e);
+                          form.setValue("description.slug", slugify(e.target.value, { lower: true, strict: true }));
+                        }}
+                      />
                     </FormControl>
-                    <SelectContent>
-                      <SelectItem value="simple">Simple Product</SelectItem>
-                      <SelectItem value="variable">Variable Product (Attributes & Variations)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="description.slug"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs font-semibold text-gray-500">URL Slug</FormLabel>
+                    <FormControl>
+                      <Input placeholder="slug" className="h-9 text-xs bg-gray-50" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="productType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs font-semibold text-gray-700">Product Structure</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger className="h-9 text-xs">
+                          <SelectValue placeholder="Select type" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="simple">Simple (Single Specification)</SelectItem>
+                        <SelectItem value="variable">Variable (Colors, Sizes, Materials)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             <FormField
               control={form.control}
               name="description.description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Product Description</FormLabel>
-                  <RichTextEditor
-                    value={description}
-                    onChange={(content: any) => setDescription(content)}
-                    placeholder="Write your product description here..."
-                  />
+                  <FormLabel className="text-xs font-bold text-gray-700 uppercase">Product Description & Overview</FormLabel>
+                  <RichTextEditor value={description} onChange={(c: any) => setDescription(c)} />
                   <FormMessage />
                 </FormItem>
               )}
             />
           </div>
 
-          {/* <FormField
-            control={form.control}
-            name="shopId"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Select Shop</FormLabel>
-                <Select
-                  onValueChange={field.onChange}
-                  value={
-                    shopData?.find((s: any) => s._id === field.value)?._id ?? ""
-                  }
-                >
-                  <FormControl>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select a Shop" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {isShopDataLoading ? (
-                      <SelectItem disabled value="loading">
-                        <span className="animate-pulse text-gray-400">
-                          Loading Shops...
-                        </span>
-                      </SelectItem>
-                    ) : shopData && shopData.length > 0 ? (
-                      shopData.map((shop: any) => (
-                        <SelectItem key={shop._id} value={shop._id}>
-                          {shop.basicInfo.name}
-                        </SelectItem>
-                      ))
-                    ) : (
-                      <SelectItem disabled value="no-shops">
-                        <span className="text-sm text-gray-500">
-                          No shops available
-                        </span>
-                      </SelectItem>
-                    )}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          /> */}
+          {/* Card 2: B2B Sourcing Terms & Pricing */}
+          <div className="bg-white rounded-xl border border-gray-200/90 shadow-xs p-6 space-y-5">
+            <div className="flex items-center gap-2 pb-3 border-b border-gray-100">
+              <Package className="w-5 h-5 text-[#eb1c24]" />
+              <h2 className="text-base font-bold text-gray-900">B2B Sourcing, MOQ & Wholesale Terms</h2>
+            </div>
 
-          {/* Product Info & Pricing */}
-          <div className="space-y-4">
-            <h2 className="text-xl font-semibold">Product Info & Pricing</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <FormField
                 control={form.control}
-                name="productInfo.price"
+                name="productInfo.moq"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Price</FormLabel>
+                    <FormLabel className="text-xs font-bold text-gray-700">Minimum Order Quantity (MOQ) *</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
-                        placeholder="Enter price"
-                        {...field}
-                        onChange={(e) =>
-                          field.onChange(parseFloat(e.target.value) || 0)
-                        }
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="productInfo.salePrice"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Retailer Sale Price</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        placeholder="Enter sale price"
-                        {...field}
-                        onChange={(e) =>
-                          field.onChange(parseFloat(e.target.value) || 0)
-                        }
+                        min="1"
+                        className="h-10 text-sm font-semibold"
+                        value={field.value || ""}
+                        onChange={(e) => field.onChange(parseInt(e.target.value, 10) || 1)}
                       />
                     </FormControl>
                     <FormMessage />
@@ -472,344 +343,93 @@ export default function EditProductForm({ id }: { id: string }) {
 
               <FormField
                 control={form.control}
-                name="productInfo.wholeSalePrice"
+                name="description.unit"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Wholesale Price</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        placeholder="Enter wholesale price"
-                        {...field}
-                        onChange={(e) =>
-                          field.onChange(parseFloat(e.target.value) || 0)
-                        }
-                      />
-                    </FormControl>
+                    <FormLabel className="text-xs font-bold text-gray-700">Sourcing Unit *</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger className="h-10 text-sm">
+                          <SelectValue placeholder="Select unit" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="Piece">Piece</SelectItem>
+                        <SelectItem value="KG">KG</SelectItem>
+                        <SelectItem value="Ton">Ton</SelectItem>
+                        <SelectItem value="Meter">Meter</SelectItem>
+                        <SelectItem value="Liter">Liter</SelectItem>
+                        <SelectItem value="Box">Box</SelectItem>
+                        <SelectItem value="Carton">Carton</SelectItem>
+                        <SelectItem value="Set">Set</SelectItem>
+                        <SelectItem value="Dozen">Dozen</SelectItem>
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
               />
 
-              <FormField
-                control={form.control}
-                name="productInfo.quantity"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Quantity</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        placeholder="Enter quantity"
-                        {...field}
-                        onChange={(e) =>
-                          field.onChange(parseInt(e.target.value, 10) || 0)
-                        }
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
               <FormField
                 control={form.control}
                 name="productInfo.sku"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>SKU</FormLabel>
+                    <FormLabel className="text-xs font-semibold text-gray-600">Product SKU / Code</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter SKU" {...field} />
+                      <Input placeholder="e.g. B2B-001" className="h-10 text-sm" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
-          </div>
-          <section className="space-y-4 border p-5 rounded-lg bg-gray-50">
-            <h2 className="text-xl font-semibold text-gray-700 border-b pb-2">
-              Commission Settings
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Retail Commission */}
-              <FormField
-                control={form.control}
-                name="commission.regularType"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Retail Commission</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select type" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="percentage">Percentage</SelectItem>
-                        <SelectItem value="fixed">Fixed</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="commission.regularValue"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Retail Commission Value</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        placeholder="Enter value"
-                        {...field}
-                        onChange={(e) =>
-                          field.onChange(parseFloat(e.target.value) || 0)
-                        }
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
 
-              {/* Wholesale Commission */}
-              <FormField
-                control={form.control}
-                name="commission.retailType"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Wholesale Commission</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select type" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="percentage">Percentage</SelectItem>
-                        <SelectItem value="fixed">Fixed</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="commission.retailValue"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Wholesale Commission Value</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        placeholder="Enter value"
-                        {...field}
-                        onChange={(e) =>
-                          field.onChange(parseFloat(e.target.value) || 0)
-                        }
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-          </section>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormField
-              control={form.control}
-              name="description.unit"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Select Unit</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl>
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Select unit" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="pcs">pcs</SelectItem>
-                      <SelectItem value="kg">kg</SelectItem>
-                      <SelectItem value="box">box</SelectItem>
-                      <SelectItem value="set">set</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="description.status"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Status</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl>
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Select status" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="publish">Publish</SelectItem>
-                      <SelectItem value="draft">Draft</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-          <FormField
-            control={form.control}
-            name="productType"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Product Type</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}>
-                  <FormControl>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select product type" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="simple">Simple</SelectItem>
-                    <SelectItem value="variable">Variable</SelectItem>
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <FormField
-              control={form.control}
-              name="productInfo.width"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Width</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., 120cm" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="productInfo.height"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Height</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., 75cm" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="productInfo.length"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Length</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., 60cm" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
+            {/* Optional Wholesale Price Box */}
+            <div className="p-4 bg-slate-50 border border-slate-200/80 rounded-xl space-y-4">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-gray-800 flex items-center gap-1.5">
+                <DollarSign size={14} className="text-[#eb1c24]" /> Wholesale Price (Optional)
+              </h4>
 
-          {/* External Product Section */}
-          <div className="space-y-4">
-            <h2 className="text-xl font-semibold">External Product</h2>
-            <FormField
-              control={form.control}
-              name="productInfo.isExternal"
-              render={({ field }) => (
-                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-                  <div className="space-y-0.5">
-                    <FormLabel>Is this an external product?</FormLabel>
-                  </div>
-                  <FormControl>
-                    <span>
-                      {" "}
-                      <Checkbox
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                        className=""
-                      />
-                    </span>
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-
-            {isExternalProduct && (
-              <div className="space-y-4 border p-4 rounded-md">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <FormField
                   control={form.control}
-                  name="productInfo.external.productUrl"
+                  name="productInfo.price"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>External Product URL</FormLabel>
+                      <FormLabel className="text-xs text-gray-600">Price Amount</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="https://example.com/product"
-                          {...field}
+                          type="number"
+                          placeholder="e.g. 250"
+                          min="0"
+                          className="h-9 text-sm bg-white"
+                          value={field.value !== null && field.value !== undefined ? field.value : ""}
+                          onChange={(e) => field.onChange(e.target.value === "" ? null : parseFloat(e.target.value))}
                         />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
+
                 <FormField
                   control={form.control}
-                  name="productInfo.external.buttonLabel"
+                  name="productInfo.currency"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>External Button Label</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g., Buy on Amazon" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-            )}
-          </div>
-
-          <div>
-            <h2 className="text-lg font-semibold">Product Specifications</h2>
-
-            {fields.map((field, index) => (
-              <div
-                key={field.id}
-                className="flex items-center gap-4 border p-3 rounded-lg"
-              >
-                <FormField
-                  control={form.control}
-                  name={`specifications.${index}.key`}
-                  render={({ field }) => (
-                    <FormItem className="flex-1">
-                      <FormLabel>Key</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g. Color" {...field} />
-                      </FormControl>
+                      <FormLabel className="text-xs text-gray-600">Currency</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value || "BDT"}>
+                        <FormControl>
+                          <SelectTrigger className="h-9 text-sm bg-white">
+                            <SelectValue placeholder="Currency" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="BDT">BDT (৳)</SelectItem>
+                          <SelectItem value="USD">USD ($)</SelectItem>
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -817,70 +437,302 @@ export default function EditProductForm({ id }: { id: string }) {
 
                 <FormField
                   control={form.control}
-                  name={`specifications.${index}.value`}
+                  name="productInfo.priceUnit"
                   render={({ field }) => (
-                    <FormItem className="flex-1">
-                      <FormLabel>Value</FormLabel>
+                    <FormItem>
+                      <FormLabel className="text-xs text-gray-600">Unit Label</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g. Red" {...field} />
+                        <Input placeholder="e.g. Piece" className="h-9 text-sm bg-white" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-
-                <Button
-                  type="button"
-                  variant="destructive"
-                  onClick={() => remove(index)}
-                >
-                  Remove
-                </Button>
               </div>
-            ))}
 
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => append({ key: "", value: "" })}
-            >
-              + Add Specification
-            </Button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <FormField
+                  control={form.control}
+                  name="productInfo.showPrice"
+                  render={({ field }) => (
+                    <FormItem className="flex items-center justify-between rounded-lg border bg-white p-2.5 shadow-2xs">
+                      <div className="space-y-0.5">
+                        <FormLabel className="cursor-pointer text-xs font-semibold text-gray-800">Show Price Publicly</FormLabel>
+                        <p className="text-[10px] text-gray-400">Off = &quot;Contact for Price&quot;</p>
+                      </div>
+                      <FormControl>
+                        <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="productInfo.negotiable"
+                  render={({ field }) => (
+                    <FormItem className="flex items-center justify-between rounded-lg border bg-white p-2.5 shadow-2xs">
+                      <div className="space-y-0.5">
+                        <FormLabel className="cursor-pointer text-xs font-semibold text-gray-800">Price Negotiable</FormLabel>
+                        <p className="text-[10px] text-gray-400">Depends on order volume</p>
+                      </div>
+                      <FormControl>
+                        <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+
+            {/* Logistics & Capabilities */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+              <FormField
+                control={form.control}
+                name="productInfo.supplyCapacity"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs font-semibold text-gray-700">Supply Capacity</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g. 10,000 Pcs / Month" className="h-9 text-xs" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="productInfo.leadTime"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs font-semibold text-gray-700">Lead Time</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g. 7-15 days" className="h-9 text-xs" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="productInfo.countryOfOrigin"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs font-semibold text-gray-700">Country of Origin</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g. Bangladesh" className="h-9 text-xs" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <FormField
+                control={form.control}
+                name="productInfo.sampleAvailable"
+                render={({ field }) => (
+                  <FormItem className="flex items-center justify-between rounded-lg border p-3 bg-gray-50/50">
+                    <FormLabel className="cursor-pointer text-xs font-semibold text-gray-800">Sample Available?</FormLabel>
+                    <FormControl>
+                      <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="productInfo.customizationAvailable"
+                render={({ field }) => (
+                  <FormItem className="flex items-center justify-between rounded-lg border p-3 bg-gray-50/50">
+                    <FormLabel className="cursor-pointer text-xs font-semibold text-gray-800">OEM / Customization?</FormLabel>
+                    <FormControl>
+                      <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+            </div>
           </div>
 
-          {/* Dynamic Marketing Content */}
-          <div className="space-y-4 pt-4 border-t">
-            <h2 className="text-xl font-semibold">Features & Highlights</h2>
+          {/* Card 3: Variants */}
+          {form.watch("productType") === "variable" && (
+            <div className="bg-white rounded-xl border border-gray-200/90 shadow-xs p-6 space-y-4">
+              <div className="flex items-center gap-2 pb-3 border-b border-gray-100">
+                <Layers className="w-5 h-5 text-[#eb1c24]" />
+                <h2 className="text-base font-bold text-gray-900">Product Variations & Attributes</h2>
+              </div>
+              <VariantManager form={form} />
+            </div>
+          )}
+
+          {/* Card 4: Custom Specifications */}
+          <div className="bg-white rounded-xl border border-gray-200/90 shadow-xs p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+              <div className="flex items-center gap-2">
+                <FileText className="w-5 h-5 text-gray-700" />
+                <h2 className="text-base font-bold text-gray-900">Custom Specifications</h2>
+              </div>
+              <Button type="button" variant="outline" size="sm" onClick={() => append({ key: "", value: "" })} className="text-xs h-8">
+                <Plus size={14} className="mr-1" /> Add Specification
+              </Button>
+            </div>
+
+            <div className="space-y-3">
+              {fields.map((field, index) => (
+                <div key={field.id} className="flex items-center gap-3">
+                  <FormField
+                    control={form.control}
+                    name={`specifications.${index}.key`}
+                    render={({ field }) => (
+                      <FormItem className="flex-1">
+                        <FormControl>
+                          <Input placeholder="Property (e.g. Fabric)" className="h-9 text-xs" {...field} />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name={`specifications.${index}.value`}
+                    render={({ field }) => (
+                      <FormItem className="flex-1">
+                        <FormControl>
+                          <Input placeholder="Value (e.g. 100% Cotton)" className="h-9 text-xs" {...field} />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                  <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)} className="text-gray-400 hover:text-red-500 h-9 w-9">
+                    <Trash2 size={15} />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Card 5: Highlights */}
+          <div className="bg-white rounded-xl border border-gray-200/90 shadow-xs p-6 space-y-5">
+            <h2 className="text-base font-bold text-gray-900 pb-2 border-b border-gray-100">Features, Highlights & Instructions</h2>
             <div className="space-y-6">
-              <FeaturesManager form={form} name="productHighlights" label="Product Highlights (Top Section)" />
+              <FeaturesManager form={form} name="productHighlights" label="Product Highlights" />
               <FeaturesManager form={form} name="featuresAndBenefits" label="Features & Benefits" />
-              <CareInstructionsManager form={form} name="careInstructions" label="Care Instructions" />
+              <CareInstructionsManager form={form} name="careInstructions" label="Care & Handling Instructions" />
             </div>
           </div>
         </div>
 
-        {/* RIGHT COLUMN */}
-        <div className="space-y-6 bg-white p-6 rounded-xl shadow-sm">
-          <div className="space-y-4">
-            <h2 className="text-xl font-semibold">Product Media</h2>
+        {/* SIDEBAR COLUMN */}
+        <div className="lg:col-span-4 space-y-6">
+          {/* Status & Update Button */}
+          <div className="bg-white rounded-xl border border-gray-200/90 shadow-xs p-5 space-y-4">
+            <h3 className="font-bold text-sm text-gray-900 pb-2 border-b">Publishing Status</h3>
+            <FormField
+              control={form.control}
+              name="description.status"
+              render={({ field }) => (
+                <FormItem>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger className="h-10 text-xs">
+                        <SelectValue placeholder="Status" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="publish">🟢 Publish to Catalog</SelectItem>
+                      <SelectItem value="draft">🟡 Draft (Hidden)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="pt-2 flex flex-col gap-2">
+              <Button type="submit" disabled={form.formState.isSubmitting} className="w-full bg-[#eb1c24] hover:bg-[#c71118] text-white font-bold h-10 shadow-sm">
+                {form.formState.isSubmitting ? "Updating..." : "Update Product"}
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  form.setValue("description.status", "draft");
+                  form.setValue("productInfo.status", "draft");
+                  form.handleSubmit(onSubmit)();
+                }}
+                className="w-full h-9 text-xs"
+              >
+                <Save size={14} className="mr-1.5" /> Save as Draft
+              </Button>
+            </div>
+          </div>
+
+          {/* Product Media */}
+          <div className="bg-white rounded-xl border border-gray-200/90 shadow-xs p-5 space-y-4">
+            <div className="flex items-center gap-2 pb-2 border-b">
+              <ImageIcon className="w-4 h-4 text-[#eb1c24]" />
+              <h3 className="font-bold text-sm text-gray-900">Product Media</h3>
+            </div>
             <ImageUploader
-              EditableProcut={editableProduct}
+              EditableProcut={editableProduct?.data}
               setGalleryImage={setGalleryImage}
               setFeaturedImage={setFeaturedImage}
               setDeletedImages={setDeletedImages}
               deletedImages={deletedImages}
             />
+          </div>
+
+          {/* Categories & Tags */}
+          <div className="bg-white rounded-xl border border-gray-200/90 shadow-xs p-5 space-y-4">
+            <div className="flex items-center gap-2 pb-2 border-b">
+              <Tags className="w-4 h-4 text-[#eb1c24]" />
+              <h3 className="font-bold text-sm text-gray-900">Organization</h3>
+            </div>
+
             <FormField
               control={form.control}
-              name="video"
+              name="brandAndCategories.categories"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Video URL (Optional)</FormLabel>
+                  <FormLabel className="text-xs font-semibold text-gray-700">Categories *</FormLabel>
                   <FormControl>
-                    <Input
-                      type="url"
-                      placeholder="https://youtube.com/watch?v=..."
-                      {...field}
+                    <MultipleSelector
+                      value={
+                        (field.value || [])
+                          .map((val) => simplifiedCategories.find((opt) => opt.value === val))
+                          .filter(Boolean) as Option[]
+                      }
+                      onChange={(opts) => field.onChange(opts.map((o) => o.value))}
+                      defaultOptions={simplifiedCategories}
+                      placeholder="Select categories..."
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="brandAndCategories.tags"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-xs font-semibold text-gray-700">Tags</FormLabel>
+                  <FormControl>
+                    <MultipleSelector
+                      value={
+                        (field.value || [])
+                          .map((val) => simplifiedTags.find((opt) => opt.value === val))
+                          .filter(Boolean) as Option[]
+                      }
+                      onChange={(opts) => field.onChange(opts.map((o) => o.value))}
+                      defaultOptions={simplifiedTags}
+                      placeholder="Select tags..."
                     />
                   </FormControl>
                   <FormMessage />
@@ -889,264 +741,35 @@ export default function EditProductForm({ id }: { id: string }) {
             />
           </div>
 
-          {/* Organization */}
-          <div className="space-y-4">
-            <h2 className="text-xl font-semibold">Organization</h2>
-            {/* <FormField
-              control={form.control}
-              name="brandAndCategories.brand"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Brand</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    value={
-                      brands?.find((b) => b._id === field.value)?._id ?? ""
-                    }
-                  >
-                    <FormControl>
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Select a brand" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {isBrandsLoading ? (
-                        <SelectItem disabled value="loading">
-                          <span className="animate-pulse text-gray-400">
-                            Loading Brands...
-                          </span>
-                        </SelectItem>
-                      ) : (brands ?? []).length > 0 ? (
-                        (brands ?? []).map((brand) => (
-                          <SelectItem key={brand._id} value={brand._id}>
-                            {brand.name}
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <SelectItem disabled value="no-brands">
-                          No brands available
-                        </SelectItem>
-                      )}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            /> */}
+          {/* Badges */}
+          <div className="bg-white rounded-xl border border-gray-200/90 shadow-xs p-5 space-y-3">
+            <h3 className="font-bold text-sm text-gray-900 pb-2 border-b">Showcase Badges</h3>
+
             <FormField
               control={form.control}
-              name="brandAndCategories.categories"
+              name="isFeatured"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Categories</FormLabel>
+                <FormItem className="flex items-center justify-between rounded-lg border p-2.5 bg-gray-50/50">
+                  <FormLabel className="cursor-pointer text-xs font-semibold text-gray-800">Featured in Showcase</FormLabel>
                   <FormControl>
-                    {isCategoriesLoading ? (
-                      <Input
-                        className="animate-pulse"
-                        placeholder="Loading Categories..."
-                      />
-                    ) : (
-                      <MultipleSelector
-                        value={
-                          (field.value || [])
-                            .map((val) =>
-                              simplifiedCategories.find(
-                                (opt) => opt.value === val
-                              )
-                            )
-                            .filter(Boolean) as Option[]
-                        }
-                        onChange={(options) =>
-                          field.onChange(options.map((opt) => opt.value))
-                        }
-                        defaultOptions={simplifiedCategories}
-                        placeholder="Select categories..."
-                        emptyIndicator={
-                          <p className="text-center text-sm">
-                            No categories found.
-                          </p>
-                        }
-                      />
-                    )}
+                    <Checkbox checked={field.value} onCheckedChange={field.onChange} />
                   </FormControl>
-                  <FormMessage />
                 </FormItem>
               )}
             />
+
             <FormField
               control={form.control}
-              name="brandAndCategories.tags"
+              name="isTopProduct"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Tags</FormLabel>
+                <FormItem className="flex items-center justify-between rounded-lg border p-2.5 bg-gray-50/50">
+                  <FormLabel className="cursor-pointer text-xs font-semibold text-gray-800">Top Reviewed Supplier Item</FormLabel>
                   <FormControl>
-                    {isTagsLoading ? (
-                      <Input
-                        className="animate-pulse"
-                        placeholder="Loading Tags...."
-                      />
-                    ) : (
-                      <MultipleSelector
-                        value={
-                          (field.value || [])
-                            .map((val) =>
-                              simplifiedTags.find((opt) => opt.value === val)
-                            )
-                            .filter(Boolean) as Option[]
-                        }
-                        onChange={(options) =>
-                          field.onChange(options.map((opt) => opt.value))
-                        }
-                        defaultOptions={simplifiedTags}
-                        placeholder="Select tags..."
-                        emptyIndicator={
-                          <p className="text-center text-sm">No tags found.</p>
-                        }
-                      />
-                    )}
+                    <Checkbox checked={field.value} onCheckedChange={field.onChange} />
                   </FormControl>
-                  <FormMessage />
                 </FormItem>
               )}
             />
-          </div>
-
-          {/* Related Products */}
-          <div className="space-y-4 pt-4 border-t">
-            <h2 className="text-xl font-semibold">Related Products</h2>
-            <FormField
-              control={form.control}
-              name="relatedProducts"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Select Related Products</FormLabel>
-                  <FormControl>
-                    {isProductsLoading ? (
-                      <Input
-                        className="animate-pulse"
-                        placeholder="Loading Products..."
-                      />
-                    ) : (
-                      <MultipleSelector
-                        value={
-                          (field.value || [])
-                            .map((val: string) =>
-                              simplifiedProducts.find(
-                                (opt: Option) => opt.value === val
-                              )
-                            )
-                            .filter(Boolean) as Option[]
-                        }
-                        onChange={(options) =>
-                          field.onChange(options.map((opt) => opt.value))
-                        }
-                        options={simplifiedProducts}
-                        defaultOptions={simplifiedProducts}
-                        placeholder="Select products..."
-                        emptyIndicator={
-                          <p className="text-center text-sm">
-                            No products found.
-                          </p>
-                        }
-                        hasMore={hasMoreProducts}
-                        onLoadMore={() => setProductsLimit(prev => prev + 10)}
-                      />
-                    )}
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-
-          {/* Additional Features */}
-          <section className="space-y-4">
-            <h2 className="text-xl font-semibold border-b pb-2">
-              Features & Sorting
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <FormField
-                control={form.control}
-                name="isFeatured"
-                render={({ field }) => (
-                  <FormItem className="flex items-center gap-2 rounded-lg border p-3 shadow-sm bg-gray-50">
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
-                    <FormLabel className="!mt-0">Featured Product</FormLabel>
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="isTopProduct"
-                render={({ field }) => (
-                  <FormItem className="flex items-center gap-2 rounded-lg border p-3 shadow-sm bg-gray-50">
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
-                    <FormLabel className="!mt-0">Top Reviewed</FormLabel>
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="sortOrder"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Sort Order</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        placeholder="e.g., 1"
-                        {...field}
-                        onChange={(e) =>
-                          field.onChange(parseInt(e.target.value, 10) || 0)
-                        }
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-          </section>
-
-          {/* Conditional Rendering for Simple / Variable Product */}
-          {form.watch("productType") === "variable" ? (
-            <section className="space-y-4">
-              <h2 className="text-xl font-semibold border-b pb-2">
-                Product Variations
-              </h2>
-              <VariantManager form={form} />
-            </section>
-          ) : null}
-
-          {/* Commission Settings */}
-          <div className="md:flex gap-4 pt-4 justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={!form.formState.isValid || form.formState.isSubmitting}
-              onClick={() => {
-                form.setValue("description.status", "draft");
-                form.setValue("productInfo.status", "draft");
-                form.handleSubmit(onSubmit, onErrors)();
-              }}
-            >
-              <Save className="mr-2 h-4 w-4 hidden md:flex" /> Save as Draft
-            </Button>
-            <Button type="submit" className="mt-2 md:mt-0">
-              {form.formState.isSubmitting
-                ? "Publishing..."
-                : "Publish Product"}
-            </Button>
           </div>
         </div>
       </form>

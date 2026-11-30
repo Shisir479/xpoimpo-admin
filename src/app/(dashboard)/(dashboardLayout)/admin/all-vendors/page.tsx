@@ -44,18 +44,19 @@ export default function AllVendors() {
     );
 
   const filteredVendors = vendors.filter((vendor) => {
-    const matchesSearch = vendor?.name
-      ?.toLowerCase()
-      .includes(search.toLowerCase());
+    const matchesSearch =
+      vendor?.name?.toLowerCase().includes(search.toLowerCase()) ||
+      vendor?.contactEmail?.toLowerCase().includes(search.toLowerCase()) ||
+      vendor?.phone?.toLowerCase().includes(search.toLowerCase());
 
     const matchesStatus =
-      statusFilter === "All" || vendor.status === statusFilter;
+      statusFilter === "All" || vendor.status?.toLowerCase() === statusFilter.toLowerCase();
 
     return matchesSearch && matchesStatus;
   });
 
   const totalVendors = vendors.length;
-  const activeVendors = vendors.filter((v) => v.status === "Active").length;
+  const activeVendors = vendors.filter((v) => v.status?.toLowerCase() === "active").length;
   const totalRevenue = vendors.reduce((sum, v) => {
     const clean = v.sales?.toString().replace(/[^0-9.-]+/g, "") || "0";
     return sum + parseFloat(clean);
@@ -112,55 +113,6 @@ export default function AllVendors() {
             className="pl-9 h-11 w-full"
           />
         </div>
-
-        {/* All Categories Dropdown */}
-        <div className="col-span-1 sm:col-span-1">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                className="h-11 w-full text-sm font-normal flex justify-between items-center min-w-0 truncate"
-              >
-                <span className="truncate">All Categories</span>
-                <ChevronDown className="ml-2 h-4 w-4 flex-shrink-0 text-muted-foreground" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              <DropdownMenuItem>All</DropdownMenuItem>
-              <DropdownMenuItem>Electronics</DropdownMenuItem>
-              <DropdownMenuItem>Fashion</DropdownMenuItem>
-              <DropdownMenuItem>Home</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-
-        {/* All Status Dropdown */}
-        <div className="col-span-1 sm:col-span-1">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                className="h-11 w-full text-sm font-normal flex justify-between items-center min-w-0 truncate"
-              >
-                <span className="truncate">
-                  {statusFilter === "All" ? "All Status" : statusFilter}
-                </span>
-                <ChevronDown className="ml-2 h-4 w-4 flex-shrink-0 text-muted-foreground" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              <DropdownMenuItem onClick={() => setStatusFilter("All")}>
-                All Status
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setStatusFilter("Active")}>
-                Active
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setStatusFilter("Suspended")}>
-                Suspended
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
       </div>
 
       <div className="border rounded-lg p-4 w-full bg-white dark:bg-background">
@@ -176,7 +128,6 @@ export default function AllVendors() {
                 <TableHead className="text-[#979797]">Status</TableHead>
                 <TableHead className="text-[#979797]">Joined Date</TableHead>
                 <TableHead className="text-[#979797]">Products</TableHead>
-                <TableHead className="text-[#979797]">Total Sales</TableHead>
                 <TableHead className="text-[#979797] flex justify-end items-center">
                   Action
                 </TableHead>
@@ -213,13 +164,13 @@ export default function AllVendors() {
                   </TableCell>
                   <TableCell>
                     <span
-                      className={`px-3 py-1 rounded-full text-xs font-medium ${
-                        vendor?.status === "Active"
-                          ? "bg-[#C7FFD6] text-green-700"
-                          : "bg-red-700 text-white"
+                      className={`px-3 py-1 rounded-full text-xs font-semibold uppercase ${
+                        vendor?.status?.toLowerCase() === "active"
+                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          : "bg-amber-50 text-amber-700 border border-amber-200"
                       }`}
                     >
-                      {vendor?.status}
+                      {vendor?.status || "Active"}
                     </span>
                   </TableCell>
                   <TableCell className="text-sm text-foreground">
@@ -229,9 +180,6 @@ export default function AllVendors() {
                   </TableCell>
                   <TableCell className="text-sm font-semibold text-foreground">
                     {vendor?.products ?? 0}
-                  </TableCell>
-                  <TableCell className="text-sm font-semibold text-foreground">
-                    {vendor?.sales ?? 0}
                   </TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>

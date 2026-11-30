@@ -57,24 +57,36 @@ export interface Product {
   };
   productType: string;
   productInfo: {
-    price: number;
+    moq?: number;
+    sku?: string;
+    supplyCapacity?: string;
+    sampleAvailable?: boolean;
+    customizationAvailable?: boolean;
+    countryOfOrigin?: string;
+    leadTime?: string;
+    packagingDetails?: string;
+    weight?: string;
+    price?: number | null;
+    currency?: "BDT" | "USD";
+    priceUnit?: string;
+    showPrice?: boolean;
+    negotiable?: boolean;
     name?: string;
     salePrice?: number;
     wholeSalePrice?: number;
-    quantity: number;
-    sku: string;
+    quantity?: number;
     width?: string;
     height?: string;
     length?: string;
-    isExternal: boolean;
+    isExternal?: boolean;
     external?: {
       productUrl: string;
       buttonLabel: string;
     };
-    status: string;
-    _id: string;
-    createdAt: string;
-    updatedAt: string;
+    status?: string;
+    _id?: string;
+    createdAt?: string;
+    updatedAt?: string;
   };
   specifications?: any;
   // Commission Type Declaration

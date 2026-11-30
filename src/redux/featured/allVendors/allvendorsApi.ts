@@ -1,24 +1,33 @@
 import { baseApi } from "@/redux/api/baseApi";
 
 export interface Vendor {
-    _id: string;
-    name: string;
-    contactEmail: string;
-    phone:string;
-    status:string;
-    createdAt:string;
-    products:number;
-    sales:string;
+  _id: string;
+  name: string;
+  ownerName?: string;
+  contactEmail: string;
+  phone: string;
+  status: string;
+  createdAt: string;
+  products: number;
+  sales: string;
+  tier?: string;
+  shopId?: string | null;
+  city?: string;
 }
 
 const vendorApi = baseApi.injectEndpoints({
-  endpoints: builder => ({
+  endpoints: (builder) => ({
     getAllVendors: builder.query<Vendor[], void>({
       query: () => ({
-        url: '/vendor',
-        method: 'GET',
+        url: "/vendor",
+        method: "GET",
       }),
-      transformResponse: (response: { data: Vendor[] }) => response.data,
+      transformResponse: (response: { data: Vendor[] } | any) => {
+        if (Array.isArray(response?.data)) return response.data;
+        if (Array.isArray(response)) return response;
+        return [];
+      },
+      providesTags: ["Vendors" as any],
     }),
   }),
 });

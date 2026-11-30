@@ -32,30 +32,38 @@ const externalZodSchema = z.object({
   buttonLabel: z.string().optional(),
 });
 
-// productInfo validation
+// productInfo validation for B2B
 const productInfoZodSchema = z.object({
-  price: z.number({
-    error: () => "Price is required!",
-  }),
-  salePrice: z.number({
-    error: () => "Sale price is required!",
-  }),
-  wholeSalePrice: z.number({
-    error: () => "WholeSale price is required!",
-  }),
-  quantity: z.number({
-    error: () => "Quantity is required!",
-  }),
-  sku: z.string({
-    error: () => "SKU is required!",
-  }),
+  sku: z.string().optional(),
+  moq: z.number({
+    error: () => "Minimum Order Quantity (MOQ) is required!",
+  }).min(1, "MOQ must be at least 1"),
+  supplyCapacity: z.string().optional(),
+  sampleAvailable: z.boolean().optional(),
+  customizationAvailable: z.boolean().optional(),
+  countryOfOrigin: z.string().optional(),
+  leadTime: z.string().optional(),
   width: z.string().optional(),
   height: z.string().optional(),
   length: z.string().optional(),
+  weight: z.string().optional(),
+  packagingDetails: z.string().optional(),
+
+  // B2B Pricing Fields
+  price: z.number().optional().nullable(),
+  currency: z.enum(["BDT", "USD"]).optional().default("BDT"),
+  priceUnit: z.string().optional().default("Piece"),
+  showPrice: z.boolean().optional().default(true),
+  negotiable: z.boolean().optional().default(false),
+
+  // Optional legacy fields for form compatibility
+  salePrice: z.number().optional().default(0),
+  wholeSalePrice: z.number().optional().default(0),
+  quantity: z.number().optional().default(0),
   isDigital: z.boolean().optional(),
   digital: z.string().optional(),
   isExternal: z.boolean().optional(),
-  external: externalZodSchema,
+  external: externalZodSchema.optional(),
   status: z
     .enum(["draft", "publish", "low-quantity"], {
       message: "Status must be 'draft', 'publish', or 'low-quantity'",
@@ -70,11 +78,11 @@ const attributeZodSchema = z.object({
 
 const variantInfoZodSchema = z.object({
   attributes: z.record(z.string(), z.string()),
-  price: z.number(),
-  salePrice: z.number(),
-  quantity: z.number(),
   sku: z.string().optional(),
   image: z.string().optional(),
+  price: z.number().optional().default(0),
+  salePrice: z.number().optional().default(0),
+  quantity: z.number().optional().default(0),
 });
 // commission validation
 // Main Product Validation
@@ -89,11 +97,11 @@ export const createProductZodSchema = z.object({
   productInfo: productInfoZodSchema,
   specifications: z.any(),
   commission: z.object({
-    regularType: z.enum(["percentage", "fixed"]),
-    regularValue: z.number(),
-    retailType: z.enum(["percentage", "fixed"]),
-    retailValue: z.number(),
-  }),
+    regularType: z.enum(["percentage", "fixed"]).optional().default("percentage"),
+    regularValue: z.number().optional().default(0),
+    retailType: z.enum(["percentage", "fixed"]).optional().default("percentage"),
+    retailValue: z.number().optional().default(0),
+  }).optional(),
   isFeatured: z.boolean().optional(),
   isTopProduct: z.boolean().optional(),
   sortOrder: z.number().optional(),
@@ -121,11 +129,11 @@ export const updateProductZodSchema = z.object({
   productInfo: productInfoZodSchema,
   specifications: z.any(),
   commission: z.object({
-    regularType: z.enum(["percentage", "fixed"]),
-    regularValue: z.number(),
-    retailType: z.enum(["percentage", "fixed"]),
-    retailValue: z.number(),
-  }),
+    regularType: z.enum(["percentage", "fixed"]).optional().default("percentage"),
+    regularValue: z.number().optional().default(0),
+    retailType: z.enum(["percentage", "fixed"]).optional().default("percentage"),
+    retailValue: z.number().optional().default(0),
+  }).optional(),
   isFeatured: z.boolean().optional(),
   isTopProduct: z.boolean().optional(),
   sortOrder: z.number().optional(),
