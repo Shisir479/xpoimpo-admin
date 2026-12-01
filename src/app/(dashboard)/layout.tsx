@@ -40,8 +40,13 @@ export default function DashboardLayout({
   // Effective role
   const role: UserRole | undefined = segmentRole ?? reduxRole;
 
-  // Role-based route protection
+  // Role-based route protection: Admin Panel is only for Admin & SR
   useEffect(() => {
+    if (reduxRole === "vendor" || reduxRole === "customer") {
+      const websiteUrl = process.env.NEXT_PUBLIC_WEBSITE_URL || "http://localhost:3000";
+      window.location.href = `${websiteUrl}/dashboard`;
+      return;
+    }
     if (reduxRole === "admin" && pathname.startsWith("/sr")) {
       router.replace("/not-found");
     }

@@ -191,7 +191,7 @@ export function AppSidebar({
   const renderLink = (href: string, Icon: IconRenderer, label: string) => (
     <Link
       href={href}
-      key={`link-${href}`}
+      key={`link-${href}-${label}`}
       onClick={() => {
         if (typeof window !== "undefined" && window.innerWidth < 768) onClose();
       }}
