@@ -1,96 +1,73 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Download, Users, FileSpreadsheet, FileText, Filter, Search } from "lucide-react";
+import React, { useState, useMemo } from "react";
+import { FileSpreadsheet, FileText, Search, RefreshCw } from "lucide-react";
 import toast from "react-hot-toast";
+import { useGetAllUsersQuery } from "@/redux/featured/user/userApi";
+import { useGetAllShopsQuery } from "@/redux/featured/shop/shopApi";
 
 export default function ExportDataPage() {
-  const [activeTab, setActiveTab] = useState<"all" | "vendor" | "customer">("all");
-  const [users, setUsers] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState<"all" | "vendor" | "buyer">("all");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const fetchUsers = async (role = "") => {
-    setLoading(true);
-    try {
-      const res = await fetch(
-        `http://localhost:5000/api/v1/auth/export-users${role ? `?role=${role}` : ""}`
-      );
-      const data = await res.json();
-      if (data.success && data.data) {
-        setUsers(data.data);
-      } else {
-        // Fallback sample data if backend not active
-        setUsers([
-          {
-            SL: 1,
-            Name: "Md. Tanvir Hossain",
-            Email: "tanvir@texglobal.com",
-            "Contact No": "01711223344",
-            Role: "Vendor / Merchant",
-            "Company / Store": "TexGlobal Wholesale Ltd",
-            Category: "Garments & Apparel",
-            "Account Status": "active",
-            "Registered Date": "2026-11-20",
-          },
-          {
-            SL: 2,
-            Name: "Kazi Farhan",
-            Email: "farhan@agroharvest.bd",
-            "Contact No": "01822334455",
-            Role: "Buyer / Customer",
-            "Company / Store": "Harvest Agro Foods",
-            Category: "Agriculture & Food",
-            "Account Status": "active",
-            "Registered Date": "2026-11-22",
-          },
-          {
-            SL: 3,
-            Name: "Rafiqul Islam",
-            Email: "rafiq@modernleather.com",
-            "Contact No": "01933445566",
-            Role: "Vendor / Merchant",
-            "Company / Store": "Modern Footwear & Leather",
-            Category: "Leather & Footwear",
-            "Account Status": "active",
-            "Registered Date": "2026-11-25",
-          },
-        ]);
-      }
-    } catch {
-      // Sample preview
-      setUsers([
-        {
-          SL: 1,
-          Name: "Md. Tanvir Hossain",
-          Email: "tanvir@texglobal.com",
-          "Contact No": "01711223344",
-          Role: "Vendor / Merchant",
-          "Company / Store": "TexGlobal Wholesale Ltd",
-          Category: "Garments & Apparel",
-          "Account Status": "active",
-          "Registered Date": "2026-11-20",
-        },
-        {
-          SL: 2,
-          Name: "Kazi Farhan",
-          Email: "farhan@agroharvest.bd",
-          "Contact No": "01822334455",
-          Role: "Buyer / Customer",
-          "Company / Store": "Harvest Agro Foods",
-          Category: "Agriculture & Food",
-          "Account Status": "active",
-          "Registered Date": "2026-11-22",
-        },
-      ]);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const {
+    data: rawUsers = [],
+    isLoading,
+    isFetching,
+    refetch,
+  } = useGetAllUsersQuery(
+    activeTab === "all" ? {} : { role: activeTab }
+  );
 
-  useEffect(() => {
-    fetchUsers(activeTab === "all" ? "" : activeTab);
-  }, [activeTab]);
+  const { data: allShops = [] } = useGetAllShopsQuery();
+
+  const shopByVendorId = useMemo(() => {
+    const map: Record<string, { name?: string; category?: string }> = {};
+    if (Array.isArray(allShops)) {
+      for (const s of allShops) {
+        const vId = typeof s.vendorId === "object" ? s.vendorId?._id : s.vendorId;
+        const sName = s.basicInfo?.name || s.name;
+        const sCat =
+          (typeof s.category === "object" ? s.category?.name : s.category) ||
+          s.basicInfo?.category ||
+          s.businessCategory;
+        if (vId) {
+          map[String(vId)] = { name: sName, category: sCat };
+        }
+      }
+    }
+    return map;
+  }, [allShops]);
+
+  const users = useMemo<Record<string, any>[]>(() => {
+    return (Array.isArray(rawUsers) ? rawUsers : [])
+      .filter((u: any) => u.role !== "sr")
+      .map((u: any, i: number) => ({
+        SL: i + 1,
+        Name: u.name || "N/A",
+        Email: u.email || "N/A",
+        "Contact No": u.contactNo || "N/A",
+        Role:
+          u.role === "vendor"
+            ? "Vendor / Merchant"
+            : u.role === "buyer"
+            ? "Buyer"
+            : u.role || "User",
+        "Company / Store":
+          u.companyName || shopByVendorId[String(u._id)]?.name || "N/A",
+        Category:
+          u.buyerCategory ||
+          u.primaryCategory ||
+          u.category ||
+          u.businessCategory ||
+          shopByVendorId[String(u._id)]?.category ||
+          "N/A",
+        "Account Status": u.status || "active",
+        "Registered Date": u.createdAt
+          ? new Date(u.createdAt).toLocaleDateString()
+          : "N/A",
+      }));
+  }, [rawUsers, shopByVendorId]);
 
   // Download CSV / Excel
   const downloadCSV = () => {
@@ -220,12 +197,20 @@ export default function ExportDataPage() {
             Vendors / Merchants
           </button>
           <button
-            onClick={() => setActiveTab("customer")}
+            onClick={() => setActiveTab("buyer")}
             className={`px-4 py-2 rounded-lg text-xs font-bold transition ${
-              activeTab === "customer" ? "bg-white text-gray-900 shadow-sm" : "text-gray-600 hover:text-gray-900"
+              activeTab === "buyer" ? "bg-white text-gray-900 shadow-sm" : "text-gray-600 hover:text-gray-900"
             }`}
           >
-            B2B Buyers / Customers
+            B2B Buyers
+          </button>
+          <button
+            onClick={() => refetch()}
+            disabled={isFetching}
+            title="Refresh"
+            className="p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-white transition disabled:opacity-50"
+          >
+            <RefreshCw size={14} className={isFetching ? "animate-spin" : ""} />
           </button>
         </div>
 
@@ -260,7 +245,20 @@ export default function ExportDataPage() {
               </tr>
             </thead>
             <tbody className="divide-y text-gray-700">
-              {filteredUsers.map((u, i) => (
+              {isLoading ? (
+                <tr>
+                  <td colSpan={9} className="p-8 text-center text-gray-500">
+                    Loading user data...
+                  </td>
+                </tr>
+              ) : filteredUsers.length === 0 ? (
+                <tr>
+                  <td colSpan={9} className="p-8 text-center text-gray-500">
+                    No records found.
+                  </td>
+                </tr>
+              ) : (
+                filteredUsers.map((u, i) => (
                 <tr key={i} className="hover:bg-gray-50 transition">
                   <td className="p-3 font-semibold">{u.SL || i + 1}</td>
                   <td className="p-3 font-bold text-gray-900">{u.Name}</td>
@@ -286,7 +284,8 @@ export default function ExportDataPage() {
                   </td>
                   <td className="p-3 text-gray-500">{u["Registered Date"]}</td>
                 </tr>
-              ))}
+              ))
+              )}
             </tbody>
           </table>
         </div>

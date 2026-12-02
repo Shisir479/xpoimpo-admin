@@ -85,7 +85,7 @@ export function AppSidebar({
 
   const [openSection, setOpenSection] = useState<string | null>("productManagement");
 
-  const dashboardHref = role === "admin" ? "/admin" : role === "vendor" ? "/vendor" : "/";
+  const dashboardHref = "/";
 
   // Clean B2B Navigation Items
   const navigationItems = useMemo(
@@ -420,8 +420,7 @@ export function AppSidebar({
                   INQUIRIES & SOURCING
                 </h3>
               )}
-              {renderLink("/vendor", MessageSquare, "Product Inquiries")}
-              {renderLink("/vendor", Building2, "Buyer Inquiries")}
+              {renderLink("/vendor", MessageSquare, "Inquiries")}
             </div>
           </div>
         )}

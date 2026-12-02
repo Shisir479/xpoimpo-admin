@@ -27,33 +27,19 @@ export default function DashboardLayout({
     : undefined;
 
   // Path segment দিয়ে fallback
-  const segmentRole: UserRole | undefined = pathname?.startsWith("/sr")
-    ? "sr"
-    : pathname?.startsWith("/admin")
+  const segmentRole: UserRole | undefined = pathname?.startsWith("/admin")
     ? "admin"
-    : pathname?.startsWith("/vendor")
-    ? "vendor"
-    : pathname?.startsWith("/customer")
-    ? "customer"
     : undefined;
 
   // Effective role
-  const role: UserRole | undefined = segmentRole ?? reduxRole;
+  const role: UserRole | undefined = segmentRole ?? reduxRole ?? "admin";
 
-  // Role-based route protection: Admin Panel is only for Admin & SR
+  // Role-based route protection: Admin Panel is only for Admin
   useEffect(() => {
-    if (reduxRole === "vendor" || reduxRole === "customer") {
-      const websiteUrl = process.env.NEXT_PUBLIC_WEBSITE_URL || "http://localhost:3000";
-      window.location.href = `${websiteUrl}/dashboard`;
-      return;
+    if (reduxRole && reduxRole !== "admin") {
+      router.replace("/auth/login");
     }
-    if (reduxRole === "admin" && pathname.startsWith("/sr")) {
-      router.replace("/not-found");
-    }
-    if (reduxRole === "sr" && pathname.startsWith("/admin")) {
-      router.replace("/not-found");
-    }
-  }, [reduxRole, pathname, router]);
+  }, [reduxRole, router]);
 
   return (
     <SidebarProvider>
@@ -71,7 +57,7 @@ export default function DashboardLayout({
               isOpen={true}
               onClose={() => setIsSidebarOpen(false)}
               isCollapsed={!isSidebarOpen}
-              role={role}
+              role="admin"
             />
           )}
         </div>

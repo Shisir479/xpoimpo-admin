@@ -52,6 +52,9 @@ export default function VendorTiersPage() {
   const [hasFeaturedProducts, setHasFeaturedProducts] = useState(false);
   const [hasBusinessAnalytics, setHasBusinessAnalytics] = useState(false);
   const [hasPriorityListing, setHasPriorityListing] = useState(false);
+  const [canViewRfqBuyerInfo, setCanViewRfqBuyerInfo] = useState(true);
+  const [canSubmitRfqQuotation, setCanSubmitRfqQuotation] = useState(true);
+  const [canSubmitProductQuotation, setCanSubmitProductQuotation] = useState(true);
   const [featuresText, setFeaturesText] = useState("");
 
   const openCreateModal = () => {
@@ -70,6 +73,9 @@ export default function VendorTiersPage() {
     setHasFeaturedProducts(false);
     setHasBusinessAnalytics(false);
     setHasPriorityListing(false);
+    setCanViewRfqBuyerInfo(true);
+    setCanSubmitRfqQuotation(true);
+    setCanSubmitProductQuotation(true);
     setFeaturesText("");
     setModalOpen(true);
   };
@@ -90,6 +96,9 @@ export default function VendorTiersPage() {
     setHasFeaturedProducts(tier.hasFeaturedProducts || false);
     setHasBusinessAnalytics(tier.hasBusinessAnalytics || false);
     setHasPriorityListing(tier.hasPriorityListing || false);
+    setCanViewRfqBuyerInfo(tier.canViewRfqBuyerInfo ?? true);
+    setCanSubmitRfqQuotation(tier.canSubmitRfqQuotation ?? true);
+    setCanSubmitProductQuotation(tier.canSubmitProductQuotation ?? true);
     setFeaturesText((tier.features || []).join("\n"));
     setModalOpen(true);
   };
@@ -116,6 +125,9 @@ export default function VendorTiersPage() {
       hasFeaturedProducts,
       hasBusinessAnalytics,
       hasPriorityListing,
+      canViewRfqBuyerInfo,
+      canSubmitRfqQuotation,
+      canSubmitProductQuotation,
       features: featuresList,
     };
 
@@ -220,7 +232,7 @@ export default function VendorTiersPage() {
             </div>
           </div>
           <div className="text-2xl font-black text-gray-900 mt-2">
-            ৳ {Number(stats?.totalRegistrationRevenue || 0).toLocaleString()}
+            $ {Number(stats?.totalRegistrationRevenue || 0).toLocaleString()}
           </div>
           <p className="text-[11px] text-gray-400 mt-0.5">Lifetime registration volume</p>
         </div>
@@ -392,7 +404,17 @@ export default function VendorTiersPage() {
                     placeholder="e.g. Verified Gold Supplier"
                     className="w-full border rounded-xl p-2.5 outline-none focus:border-[#eb1c24]"
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setName(val);
+                      setSlug(
+                        val
+                          .toLowerCase()
+                          .trim()
+                          .replace(/[^\w\s-]/g, "")
+                          .replace(/\s+/g, "-")
+                      );
+                    }}
                   />
                 </div>
 
@@ -530,6 +552,36 @@ export default function VendorTiersPage() {
                     className="rounded text-[#eb1c24]"
                   />
                   <span>Priority Listing in Search / Directory</span>
+                </label>
+
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={canViewRfqBuyerInfo}
+                    onChange={(e) => setCanViewRfqBuyerInfo(e.target.checked)}
+                    className="rounded text-[#eb1c24]"
+                  />
+                  <span>Show Buyer Info in RFQ</span>
+                </label>
+
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={canSubmitRfqQuotation}
+                    onChange={(e) => setCanSubmitRfqQuotation(e.target.checked)}
+                    className="rounded text-[#eb1c24]"
+                  />
+                  <span>Allow Submit Quotation in RFQ</span>
+                </label>
+
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={canSubmitProductQuotation}
+                    onChange={(e) => setCanSubmitProductQuotation(e.target.checked)}
+                    className="rounded text-[#eb1c24]"
+                  />
+                  <span>Allow Submit Product Quotation</span>
                 </label>
 
                 <label className="flex items-center gap-2 cursor-pointer">

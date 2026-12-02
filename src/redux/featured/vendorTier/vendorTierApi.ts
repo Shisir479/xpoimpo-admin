@@ -14,6 +14,9 @@ export interface VendorTier {
   hasFeaturedProducts: boolean;
   hasBusinessAnalytics: boolean;
   hasPriorityListing: boolean;
+  canViewRfqBuyerInfo?: boolean;
+  canSubmitRfqQuotation?: boolean;
+  canSubmitProductQuotation?: boolean;
   badgeIcon: string;
   displayOrder: number;
   isActive: boolean;

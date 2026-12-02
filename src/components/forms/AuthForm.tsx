@@ -101,7 +101,7 @@ export default function AuthForm({ type }: AuthFormProps) {
      w-96 md:w-[450px] lg:w-[666px] sm:px-8"
     >
       <div className="flex justify-center">
-        <h1 className="font-bold bg-base lg:text-3xl text-xl">RongMaya</h1>
+        <h1 className="font-bold bg-base lg:text-3xl text-xl">Xpo-impo</h1>
       </div>
 
       <h2 className="my-6 capitalize text-center">{type} to dashboard</h2>
@@ -192,7 +192,6 @@ export default function AuthForm({ type }: AuthFormProps) {
                 className="border border-gray-300 rounded-md p-2 text-sm focus:outline-none focus:ring-1 focus:ring-black"
               >
                 <option value="admin">Admin</option>
-                <option value="sr">Entrepreneur</option>
               </select>
             </div>
           )}
