@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from "react";
 import slugify from "slugify";
-import { useForm, SubmitHandler, useFieldArray } from "react-hook-form";
+import { useForm, SubmitHandler, useFieldArray, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Save, Plus, Trash2, ArrowUpRight, Layers, FileText, Package, DollarSign, Image as ImageIcon, Tags, Check } from "lucide-react";
@@ -82,7 +82,7 @@ export default function AddProductForm() {
   const [galleryImage, setGalleryImage] = useState<File[]>([]);
 
   const form = useForm<ProductFormValues>({
-    resolver: zodResolver(createProductZodSchema),
+    resolver: zodResolver(createProductZodSchema) as unknown as Resolver<ProductFormValues>,
     defaultValues: {
       brandAndCategories: {
         categories: [],

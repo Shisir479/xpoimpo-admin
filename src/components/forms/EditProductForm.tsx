@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from "react";
 import slugify from "slugify";
-import { useForm, SubmitHandler, useFieldArray } from "react-hook-form";
+import { useForm, SubmitHandler, useFieldArray, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Save, Plus, Trash2, Layers, FileText, Package, DollarSign, Image as ImageIcon, Tags } from "lucide-react";
@@ -81,7 +81,7 @@ export default function EditProductForm({ id }: { id: string }) {
   const [deletedImages, setDeletedImages] = useState<string[]>([]);
 
   const form = useForm<ProductFormValues>({
-    resolver: zodResolver(updateProductZodSchema),
+    resolver: zodResolver(updateProductZodSchema) as unknown as Resolver<ProductFormValues>,
     defaultValues: {
       brandAndCategories: { categories: [], tags: [] },
       description: { name: "", slug: "", unit: "Piece", description: "", status: "publish" },
@@ -125,8 +125,8 @@ export default function EditProductForm({ id }: { id: string }) {
 
   // Populate data when editableProduct arrives
   useEffect(() => {
-    if (editableProduct?.data) {
-      const p = editableProduct.data;
+    if (editableProduct) {
+      const p: any = editableProduct;
       const defaultVals: any = {
         video: p.video || "",
         brandAndCategories: {
@@ -679,7 +679,7 @@ export default function EditProductForm({ id }: { id: string }) {
               <h3 className="font-bold text-sm text-gray-900">Product Media</h3>
             </div>
             <ImageUploader
-              EditableProcut={editableProduct?.data}
+              EditableProcut={editableProduct}
               setGalleryImage={setGalleryImage}
               setFeaturedImage={setFeaturedImage}
               setDeletedImages={setDeletedImages}

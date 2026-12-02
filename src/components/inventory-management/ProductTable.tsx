@@ -77,16 +77,16 @@ const ProductTable = ({
                 <td className="py-4 px-4 text-gray-600">
                   {product.brandAndCategories?.categories?.[0]?.name}
                 </td>
-                <td className="py-4 px-4">{product.productInfo.quantity}</td>
+                <td className="py-4 px-4">{product.productInfo?.quantity ?? 0}</td>
                 <td className="py-4 px-4">
                   <Badge
-                    className={getStatusColor(product.productInfo.quantity)}
+                    className={getStatusColor(product.productInfo?.quantity ?? 0)}
                   >
-                    {getStatusText(product.productInfo.quantity)}
+                    {getStatusText(product.productInfo?.quantity ?? 0)}
                   </Badge>
                 </td>
                 <td className="py-4 px-4 font-medium">
-                  {product.productInfo.price}
+                  {product.productInfo?.price ?? 0}
                 </td>
                 <td className="py-4 px-4">
                   <div className="flex gap-2">

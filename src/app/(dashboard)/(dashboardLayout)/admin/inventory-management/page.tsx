@@ -60,9 +60,9 @@ const InventoryManagement = () => {
         .includes(searchTerm.toLowerCase());
       const matchStock =
         stockFilter === "In Stock"
-          ? p.productInfo.quantity > 0
+          ? (p.productInfo?.quantity ?? 0) > 0
           : stockFilter === "Out of Stock"
-          ? p.productInfo.quantity === 0
+          ? (p.productInfo?.quantity ?? 0) === 0
           : true;
       return matchSearch && matchStock;
     });

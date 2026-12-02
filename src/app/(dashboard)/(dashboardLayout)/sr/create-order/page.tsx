@@ -96,15 +96,15 @@ const CreateOrder = () => {
           let price = 0;
           if (type === "retail") {
             price =
-              product.productInfo.salePrice && product.productInfo.salePrice > 0
+              product.productInfo?.salePrice && product.productInfo.salePrice > 0
                 ? Number(product.productInfo.salePrice)
-                : Number(product.productInfo.price);
+                : Number(product.productInfo?.price ?? 0);
           } else {
             price =
-              product.productInfo.wholeSalePrice &&
+              product.productInfo?.wholeSalePrice &&
               product.productInfo.wholeSalePrice > 0
                 ? Number(product.productInfo.wholeSalePrice)
-                : Number(product.productInfo.price);
+                : Number(product.productInfo?.price ?? 0);
           }
 
           return { ...p, priceType: type, price, commission };
@@ -287,7 +287,7 @@ const CreateOrder = () => {
             products={
               products?.filter(
                 (p) =>
-                  p.productInfo?.quantity > 0 &&
+                  (p.productInfo?.quantity ?? 0) > 0 &&
                   p.description?.status?.toLowerCase() === "publish"
               ) || []
             }

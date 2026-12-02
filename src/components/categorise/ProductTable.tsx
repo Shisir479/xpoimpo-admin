@@ -99,7 +99,9 @@ export default function ProductTable({
           ) : (
             sortedProducts.map((product, index) => {
               const info = product.productInfo || {};
-              const hasSale = info.salePrice && info.salePrice < info.price;
+              const hasSale = Boolean(
+                info.salePrice && info.price != null && info.salePrice < info.price
+              );
 
               return (
                 <TableRow key={product._id} className="hover:bg-gray-50">
@@ -143,7 +145,7 @@ export default function ProductTable({
                     {hasSale ? (
                       <div className="flex flex-col">
                         <span className="text-gray-400 line-through text-xs">
-                          ৳{info.price}
+                          ৳{info.price ?? 0}
                         </span>
                         <span className="text-red-600 font-semibold">
                           ৳{info.salePrice}
@@ -151,7 +153,7 @@ export default function ProductTable({
                       </div>
                     ) : (
                       <span className="font-semibold text-gray-800">
-                        ৳{info.price}
+                        ৳{info.price ?? 0}
                       </span>
                     )}
                   </TableCell>

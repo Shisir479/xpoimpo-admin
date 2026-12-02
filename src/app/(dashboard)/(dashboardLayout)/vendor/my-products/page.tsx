@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Card, CardContent } from "@/components/ui/card";
 import { Plus, Package, Search } from "lucide-react";
 import { useGetAllProductsQuery } from "@/redux/featured/products/productsApi";
 import { useAppSelector } from "@/redux/hooks";
@@ -16,7 +15,9 @@ export default function VendorProductsPage() {
 
   // Filter products belonging to current vendor's shop
   const myProducts = useMemo(() => {
-    const rawList = allProducts?.data || allProducts || [];
+    const rawList = Array.isArray(allProducts)
+      ? allProducts
+      : (allProducts as { data?: any[] } | undefined)?.data || [];
     if (!Array.isArray(rawList)) return [];
 
     // Filter by vendor shop or vendor id if present
@@ -42,7 +43,7 @@ export default function VendorProductsPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900">My Shop Products</h1>
           <p className="text-sm text-gray-500">
-            Manage your store's uploaded products, stock quantity, and pricing.
+            Manage your store&apos;s uploaded products, stock quantity, and pricing.
           </p>
         </div>
 
