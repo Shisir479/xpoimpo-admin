@@ -85,7 +85,7 @@ const CategoryPage = () => {
           (p) =>
             p.productInfo?.salePrice &&
             Number(p.productInfo.salePrice) > 0 &&
-            p.productInfo?.quantity > 0 // ✅ only in stock
+            (p.productInfo?.quantity ?? 0) > 0 // ✅ only in stock
         ).length,
         active: activeFilter === "On Sale",
       },
@@ -119,7 +119,7 @@ const CategoryPage = () => {
         !(
           p.productInfo?.salePrice &&
           Number(p.productInfo.salePrice) > 0 &&
-          p.productInfo?.quantity > 0
+          (p.productInfo?.quantity ?? 0) > 0
         )
       )
         return false;
@@ -189,7 +189,7 @@ const CategoryPage = () => {
         p._id || "",
         p.description?.name || "",
         (p.description?.description || "").replace(/<[^>]*>/g, ""),
-        p.productInfo?.quantity > 0 ? "in stock" : "out of stock",
+        (p.productInfo?.quantity ?? 0) > 0 ? "in stock" : "out of stock",
         "new",
         `${p.productInfo?.price || 0}.00 BDT`,
         `https://milkomart.com/product/${p.description?.slug || p._id}`,

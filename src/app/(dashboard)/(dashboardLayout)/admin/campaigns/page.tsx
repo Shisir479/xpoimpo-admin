@@ -90,8 +90,8 @@ export default function CampaignsPage() {
         productId: product._id,
         discountType: "percentage",
         discountValue: discount,
-        salePrice: Number((product.productInfo.price * (1 - discount / 100)).toFixed(2)),
-        stockLimit: Math.min(Number(form.stock) || 0, product.productInfo.quantity),
+        salePrice: Number(((product.productInfo?.price ?? 0) * (1 - discount / 100)).toFixed(2)),
+        stockLimit: Math.min(Number(form.stock) || 0, product.productInfo?.quantity ?? 0),
       })),
     }).unwrap();
     setForm({
@@ -237,7 +237,7 @@ export default function CampaignsPage() {
               <div className="grid gap-2 sm:grid-cols-2">
                 {allProducts.filter((product) => product.description?.status === "publish").map((product) => {
                   const selected = selectedProducts.includes(product._id);
-                  return <button type="button" key={product._id} onClick={() => setSelectedProducts((current) => selected ? current.filter((item) => item !== product._id) : [...current, product._id])} className={`flex items-center justify-between rounded-md border p-3 text-left text-sm ${selected ? "border-blue-500 bg-blue-50 text-blue-700" : "hover:bg-gray-50"}`}>{product.description.name} · ৳{product.productInfo.price}{selected ? <Check size={17} /> : <ChevronDown size={17} className="text-gray-400" />}</button>;
+                  return <button type="button" key={product._id} onClick={() => setSelectedProducts((current) => selected ? current.filter((item) => item !== product._id) : [...current, product._id])} className={`flex items-center justify-between rounded-md border p-3 text-left text-sm ${selected ? "border-blue-500 bg-blue-50 text-blue-700" : "hover:bg-gray-50"}`}>{product.description.name} · ৳{product.productInfo?.price ?? 0}{selected ? <Check size={17} /> : <ChevronDown size={17} className="text-gray-400" />}</button>;
                 })}
               </div>
             </div>
