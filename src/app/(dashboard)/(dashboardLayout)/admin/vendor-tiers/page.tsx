@@ -234,7 +234,7 @@ export default function VendorTiersPage() {
           <div className="text-2xl font-black text-gray-900 mt-2">
             $ {Number(stats?.totalRegistrationRevenue || 0).toLocaleString()}
           </div>
-          <p className="text-[11px] text-gray-400 mt-0.5">Lifetime registration volume</p>
+          <p className="text-[11px] text-gray-400 mt-0.5">Yearly registration volume</p>
         </div>
       </div>
 
@@ -283,7 +283,7 @@ export default function VendorTiersPage() {
                 </div>
 
                 <p className="text-xs text-gray-600 leading-relaxed min-h-[36px]">
-                  {tier.description || "Lifetime shop activation tier"}
+                  {tier.description || "Yearly shop activation tier"}
                 </p>
 
                 {/* Limits & Capabilities */}
@@ -383,7 +383,7 @@ export default function VendorTiersPage() {
                   {editingTier ? "Edit Vendor Tier" : "Create New Vendor Tier"}
                 </h2>
                 <p className="text-xs text-gray-500">
-                  Set lifetime storefront benefits, listing constraints, and one-time price
+                  Set yearly storefront benefits, listing constraints, and annual price
                 </p>
               </div>
               <button

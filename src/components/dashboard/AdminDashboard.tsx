@@ -33,6 +33,11 @@ export default function AdminDashboard() {
         start = new Date(today.getFullYear(), today.getMonth(), 1);
         end = today;
         break;
+      case "yesterday":
+        start = new Date(today);
+        start.setDate(today.getDate() - 1);
+        end = new Date(start);
+        break;
       case "yearly":
         start = new Date(today.getFullYear(), 0, 1);
         end = today;
@@ -77,7 +82,7 @@ export default function AdminDashboard() {
 
         {/* Date Filter Controls */}
         <div className="flex flex-wrap items-center gap-2">
-          {["all", "daily", "weekly", "monthly", "yearly", "custom"].map((f) => (
+          {["all", "daily", "yesterday", "weekly", "monthly", "yearly", "custom"].map((f) => (
             <Button
               key={f}
               size="sm"
@@ -139,6 +144,76 @@ export default function AdminDashboard() {
         inquiries={data?.inquiries}
         isLoading={isLoading}
       />
+
+      {/* ── 1.5 ONBOARD VENDOR QTY & VALUE BY TIER ── */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="bg-white rounded-xl border border-gray-200/90 p-5 shadow-xs space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+              Onboard Vendor Qty (By Tier)
+            </h3>
+            <span className="text-xs font-bold text-gray-900">
+              Total: {data?.vendors?.total || 0}
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-3 text-center">
+            <div className="p-3 rounded-xl bg-gray-50 border border-gray-200">
+              <div className="text-[11px] font-bold text-gray-500 uppercase">Silver</div>
+              <div className="text-xl font-black text-gray-900 mt-1">
+                {data?.vendors?.tierQty?.silver || 0}
+              </div>
+            </div>
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
+              <div className="text-[11px] font-bold text-amber-700 uppercase">Gold</div>
+              <div className="text-xl font-black text-amber-900 mt-1">
+                {data?.vendors?.tierQty?.gold || 0}
+              </div>
+            </div>
+            <div className="p-3 rounded-xl bg-purple-50 border border-purple-200">
+              <div className="text-[11px] font-bold text-purple-700 uppercase">Platinum</div>
+              <div className="text-xl font-black text-purple-900 mt-1">
+                {data?.vendors?.tierQty?.platinum || 0}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-gray-200/90 p-5 shadow-xs space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+              Onboard Vendor Value (By Tier)
+            </h3>
+            <span className="text-xs font-bold text-emerald-700">
+              Total: ${" "}
+              {(
+                (data?.vendors?.tierValue?.silver || 0) +
+                (data?.vendors?.tierValue?.gold || 0) +
+                (data?.vendors?.tierValue?.platinum || 0)
+              ).toLocaleString()}
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-3 text-center">
+            <div className="p-3 rounded-xl bg-gray-50 border border-gray-200">
+              <div className="text-[11px] font-bold text-gray-500 uppercase">Silver</div>
+              <div className="text-xl font-black text-gray-900 mt-1">
+                ${Number(data?.vendors?.tierValue?.silver || 0).toLocaleString()}
+              </div>
+            </div>
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
+              <div className="text-[11px] font-bold text-amber-700 uppercase">Gold</div>
+              <div className="text-xl font-black text-amber-900 mt-1">
+                ${Number(data?.vendors?.tierValue?.gold || 0).toLocaleString()}
+              </div>
+            </div>
+            <div className="p-3 rounded-xl bg-purple-50 border border-purple-200">
+              <div className="text-[11px] font-bold text-purple-700 uppercase">Platinum</div>
+              <div className="text-xl font-black text-purple-900 mt-1">
+                ${Number(data?.vendors?.tierValue?.platinum || 0).toLocaleString()}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {/* ── 2. DASHBOARD CHARTS ── */}
       <DashboardCharts
