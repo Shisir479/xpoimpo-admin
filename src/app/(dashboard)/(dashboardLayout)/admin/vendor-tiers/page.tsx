@@ -43,6 +43,7 @@ export default function VendorTiersPage() {
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState(0);
   const [currency, setCurrency] = useState("BDT");
+  const [durationMonths, setDurationMonths] = useState(12);
   const [maxProducts, setMaxProducts] = useState(10);
   const [maxImagesPerProduct, setMaxImagesPerProduct] = useState(5);
   const [badgeIcon, setBadgeIcon] = useState("⭐");
@@ -53,6 +54,10 @@ export default function VendorTiersPage() {
   const [hasBusinessAnalytics, setHasBusinessAnalytics] = useState(false);
   const [hasPriorityListing, setHasPriorityListing] = useState(false);
   const [canViewRfqBuyerInfo, setCanViewRfqBuyerInfo] = useState(true);
+  const [canViewRfqBuyerName, setCanViewRfqBuyerName] = useState(true);
+  const [canViewRfqBuyerPhone, setCanViewRfqBuyerPhone] = useState(true);
+  const [canViewRfqBuyerEmail, setCanViewRfqBuyerEmail] = useState(true);
+  const [canViewRfqBuyerLocation, setCanViewRfqBuyerLocation] = useState(true);
   const [canSubmitRfqQuotation, setCanSubmitRfqQuotation] = useState(true);
   const [canSubmitProductQuotation, setCanSubmitProductQuotation] = useState(true);
   const [featuresText, setFeaturesText] = useState("");
@@ -64,6 +69,7 @@ export default function VendorTiersPage() {
     setDescription("");
     setPrice(0);
     setCurrency("BDT");
+    setDurationMonths(12);
     setMaxProducts(10);
     setMaxImagesPerProduct(5);
     setBadgeIcon("⭐");
@@ -74,6 +80,10 @@ export default function VendorTiersPage() {
     setHasBusinessAnalytics(false);
     setHasPriorityListing(false);
     setCanViewRfqBuyerInfo(true);
+    setCanViewRfqBuyerName(true);
+    setCanViewRfqBuyerPhone(true);
+    setCanViewRfqBuyerEmail(true);
+    setCanViewRfqBuyerLocation(true);
     setCanSubmitRfqQuotation(true);
     setCanSubmitProductQuotation(true);
     setFeaturesText("");
@@ -87,6 +97,7 @@ export default function VendorTiersPage() {
     setDescription(tier.description || "");
     setPrice(tier.price);
     setCurrency(tier.currency || "BDT");
+    setDurationMonths(tier.durationMonths || 12);
     setMaxProducts(tier.maxProducts);
     setMaxImagesPerProduct(tier.maxImagesPerProduct || 5);
     setBadgeIcon(tier.badgeIcon || "⭐");
@@ -97,6 +108,10 @@ export default function VendorTiersPage() {
     setHasBusinessAnalytics(tier.hasBusinessAnalytics || false);
     setHasPriorityListing(tier.hasPriorityListing || false);
     setCanViewRfqBuyerInfo(tier.canViewRfqBuyerInfo ?? true);
+    setCanViewRfqBuyerName(tier.canViewRfqBuyerName ?? true);
+    setCanViewRfqBuyerPhone(tier.canViewRfqBuyerPhone ?? true);
+    setCanViewRfqBuyerEmail(tier.canViewRfqBuyerEmail ?? true);
+    setCanViewRfqBuyerLocation(tier.canViewRfqBuyerLocation ?? true);
     setCanSubmitRfqQuotation(tier.canSubmitRfqQuotation ?? true);
     setCanSubmitProductQuotation(tier.canSubmitProductQuotation ?? true);
     setFeaturesText((tier.features || []).join("\n"));
@@ -116,6 +131,7 @@ export default function VendorTiersPage() {
       description,
       price: Number(price),
       currency,
+      durationMonths: Number(durationMonths) || 12,
       maxProducts: Number(maxProducts),
       maxImagesPerProduct: Number(maxImagesPerProduct),
       badgeIcon,
@@ -126,6 +142,10 @@ export default function VendorTiersPage() {
       hasBusinessAnalytics,
       hasPriorityListing,
       canViewRfqBuyerInfo,
+      canViewRfqBuyerName,
+      canViewRfqBuyerPhone,
+      canViewRfqBuyerEmail,
+      canViewRfqBuyerLocation,
       canSubmitRfqQuotation,
       canSubmitProductQuotation,
       features: featuresList,
@@ -430,7 +450,7 @@ export default function VendorTiersPage() {
                 </div>
 
                 <div>
-                  <label className="font-bold text-gray-700 block mb-1">One-time Registration Price *</label>
+                  <label className="font-bold text-gray-700 block mb-1">Tier Price *</label>
                   <input
                     type="number"
                     min="0"
@@ -451,6 +471,21 @@ export default function VendorTiersPage() {
                   >
                     <option value="BDT">BDT (৳)</option>
                     <option value="USD">USD ($)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="font-bold text-gray-700 block mb-1">Duration (Months) *</label>
+                  <select
+                    value={durationMonths}
+                    onChange={(e) => setDurationMonths(Number(e.target.value))}
+                    className="w-full border rounded-xl p-2.5 outline-none focus:border-[#eb1c24]"
+                  >
+                    <option value={1}>1 Month</option>
+                    <option value={3}>3 Months</option>
+                    <option value={6}>6 Months</option>
+                    <option value={12}>12 Months (1 Year)</option>
+                    <option value={24}>24 Months (2 Years)</option>
                   </select>
                 </div>
 
@@ -562,6 +597,46 @@ export default function VendorTiersPage() {
                     className="rounded text-[#eb1c24]"
                   />
                   <span>Show Buyer Info in RFQ</span>
+                </label>
+
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={canViewRfqBuyerName}
+                    onChange={(e) => setCanViewRfqBuyerName(e.target.checked)}
+                    className="rounded text-[#eb1c24]"
+                  />
+                  <span>Show Buyer Name in RFQ</span>
+                </label>
+
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={canViewRfqBuyerPhone}
+                    onChange={(e) => setCanViewRfqBuyerPhone(e.target.checked)}
+                    className="rounded text-[#eb1c24]"
+                  />
+                  <span>Show Buyer Phone in RFQ</span>
+                </label>
+
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={canViewRfqBuyerEmail}
+                    onChange={(e) => setCanViewRfqBuyerEmail(e.target.checked)}
+                    className="rounded text-[#eb1c24]"
+                  />
+                  <span>Show Buyer Email in RFQ</span>
+                </label>
+
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={canViewRfqBuyerLocation}
+                    onChange={(e) => setCanViewRfqBuyerLocation(e.target.checked)}
+                    className="rounded text-[#eb1c24]"
+                  />
+                  <span>Show Buyer Location / Country in RFQ</span>
                 </label>
 
                 <label className="flex items-center gap-2 cursor-pointer">

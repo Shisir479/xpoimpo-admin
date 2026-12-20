@@ -12,7 +12,7 @@ export default function HeaderActions({ onExportCSV }: HeaderActionsProps) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <h1 className="text-2xl font-bold text-gray-900">Discover</h1>
-      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+      <div className=" sm:flex-row items-start sm:items-center gap-3">
         {onExportCSV && (
           <Button
             onClick={onExportCSV}

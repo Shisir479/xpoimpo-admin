@@ -11,6 +11,8 @@ export interface B2BDashboardSummary {
   vendors: {
     total: number;
     active: number;
+    tierQty?: { silver: number; gold: number; platinum: number };
+    tierValue?: { silver: number; gold: number; platinum: number };
   };
   buyers: {
     total: number;

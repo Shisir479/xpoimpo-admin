@@ -7,6 +7,7 @@ export interface VendorTier {
   description: string;
   price: number;
   currency: string;
+  durationMonths?: number;
   maxProducts: number;
   maxImagesPerProduct: number;
   features: string[];
@@ -15,6 +16,10 @@ export interface VendorTier {
   hasBusinessAnalytics: boolean;
   hasPriorityListing: boolean;
   canViewRfqBuyerInfo?: boolean;
+  canViewRfqBuyerName?: boolean;
+  canViewRfqBuyerPhone?: boolean;
+  canViewRfqBuyerEmail?: boolean;
+  canViewRfqBuyerLocation?: boolean;
   canSubmitRfqQuotation?: boolean;
   canSubmitProductQuotation?: boolean;
   badgeIcon: string;
