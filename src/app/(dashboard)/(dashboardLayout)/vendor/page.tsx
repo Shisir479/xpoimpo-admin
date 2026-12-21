@@ -98,7 +98,7 @@ export default function VendorDashboardPage() {
             <span className="text-xs font-bold uppercase tracking-wider">Total Sales Balance</span>
             <TrendingUp size={18} className="text-green-600" />
           </div>
-          <div className="text-2xl font-bold text-gray-900">৳ {shop.balance.toLocaleString()}</div>
+          <div className="text-2xl font-bold text-gray-900">$ {shop.balance.toLocaleString()}</div>
           <p className="text-[11px] text-green-600 font-semibold flex items-center gap-1">
             <CheckCircle size={12} /> Available for withdrawal
           </p>
