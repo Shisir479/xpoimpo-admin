@@ -364,7 +364,7 @@ export function AppSidebar({
         {!isCollapsed && (
           <div className="flex flex-col">
             <span className="text-base font-black tracking-tight text-gray-900">
-              RongMaya
+              Xpoimpo
             </span>
             <span className="text-[10px] uppercase font-bold tracking-wider text-[#eb1c24]">
               {role === "vendor" ? "Supplier Portal" : "B2B Marketplace"}

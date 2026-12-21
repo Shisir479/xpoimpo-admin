@@ -13,6 +13,8 @@ export interface Vendor {
   tier?: string;
   shopId?: string | null;
   city?: string;
+  isFeaturedShop?: boolean;
+  sortOrder?: number | null;
 }
 
 const vendorApi = baseApi.injectEndpoints({

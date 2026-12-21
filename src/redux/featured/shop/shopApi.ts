@@ -66,6 +66,18 @@ const shopApi = baseApi.injectEndpoints({
       }),
     }),
 
+    updateShopFeaturedOrder: builder.mutation<
+      any,
+      { shopId: string; isFeaturedShop?: boolean; sortOrder?: number | null }
+    >({
+      query: ({ shopId, ...body }) => ({
+        url: `/shop/featured-order/${shopId}`,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["Vendors" as any],
+    }),
+
    deleteShop: builder.mutation<any, { shopId: string; deletedBy: string }>({
   query: ({ shopId, deletedBy }) => ({
     url: `/shop/delete-shop/${shopId}`,
@@ -86,5 +98,6 @@ export const {
   useGetAllShopStatsQuery,
   usePatchShopStatsMutation,
   useUpdateShopMutation,
+  useUpdateShopFeaturedOrderMutation,
   useDeleteShopMutation,
 } = shopApi;
