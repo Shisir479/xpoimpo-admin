@@ -136,14 +136,50 @@ export default function AdminLeadsAndRFQPage() {
                   </td>
                 </tr>
               ) : (
-                filtered.map((rfq) => (
+                filtered.map((rfq) => {
+                  const buyerCountry =
+                    rfq.buyerCountry ||
+                    rfq.buyerId?.country ||
+                    rfq.buyerId?.address?.country ||
+                    "";
+                  const buyerFlag =
+                    rfq.buyerCountryFlag ||
+                    rfq.buyerId?.countryFlag ||
+                    (rfq.buyerCountryCode || rfq.buyerId?.countryCode
+                      ? `https://flagcdn.com/w40/${String(
+                          rfq.buyerCountryCode || rfq.buyerId?.countryCode
+                        ).toLowerCase()}.png`
+                      : "");
+
+                  return (
                   <tr key={rfq._id} className="hover:bg-gray-50/70 transition">
-                    <td className="py-3 px-4 font-bold text-gray-900 max-w-[240px] truncate">
-                      {rfq.title}
+                    <td className="py-3 px-4 font-bold text-gray-900 max-w-[260px]">
+                      <div className="flex items-center gap-2.5">
+                        {rfq.images?.[0] && (
+                          <img
+                            src={rfq.images[0]}
+                            alt={rfq.title}
+                            className="w-9 h-9 rounded-lg object-cover border border-gray-200 shrink-0"
+                          />
+                        )}
+                        <span className="truncate">{rfq.title}</span>
+                      </div>
                     </td>
                     <td className="py-3 px-4">
-                      <div className="font-semibold text-gray-800">
-                        {rfq.buyerId?.name || "Buyer"}
+                      <div className="font-semibold text-gray-800 flex items-center gap-1.5">
+                        <span>{rfq.buyerId?.name || "Buyer"}</span>
+                        {buyerCountry && (
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-gray-100 text-[10px] font-bold text-gray-700">
+                            {buyerFlag && (
+                              <img
+                                src={buyerFlag}
+                                alt={buyerCountry}
+                                className="w-3.5 h-2.5 object-cover rounded-[1px]"
+                              />
+                            )}
+                            <span>{buyerCountry}</span>
+                          </span>
+                        )}
                       </div>
                       <div className="text-[11px] text-gray-400">
                         {rfq.buyerId?.contactNo || rfq.buyerId?.email || ""}
@@ -178,7 +214,8 @@ export default function AdminLeadsAndRFQPage() {
                       </button>
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -198,9 +235,46 @@ export default function AdminLeadsAndRFQPage() {
               </button>
             </div>
             <div className="text-xs space-y-2 text-gray-700">
-              <p><strong>Buyer:</strong> {viewingRfq.buyerId?.name} ({viewingRfq.buyerId?.contactNo || viewingRfq.buyerId?.email})</p>
+              <p className="flex items-center flex-wrap gap-2">
+                <strong>Buyer:</strong> {viewingRfq.buyerId?.name} ({viewingRfq.buyerId?.contactNo || viewingRfq.buyerId?.email})
+                {(viewingRfq.buyerCountry || viewingRfq.buyerId?.country) && (
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-gray-100 text-[11px] font-bold text-gray-800">
+                    {(viewingRfq.buyerCountryFlag || viewingRfq.buyerId?.countryFlag) && (
+                      <img
+                        src={viewingRfq.buyerCountryFlag || viewingRfq.buyerId?.countryFlag}
+                        alt={viewingRfq.buyerCountry || viewingRfq.buyerId?.country}
+                        className="w-4 h-2.5 object-cover rounded-[1px]"
+                      />
+                    )}
+                    <span>{viewingRfq.buyerCountry || viewingRfq.buyerId?.country}</span>
+                  </span>
+                )}
+              </p>
+              <p><strong>Delivery Location:</strong> {viewingRfq.deliveryLocation || "N/A"}</p>
               <p><strong>Quantity:</strong> {viewingRfq.quantity} {viewingRfq.unit}</p>
               <p><strong>Description:</strong> {viewingRfq.description}</p>
+              {Array.isArray(viewingRfq.images) && viewingRfq.images.length > 0 && (
+                <div className="pt-2">
+                  <strong className="block mb-1.5">Attached Product Images:</strong>
+                  <div className="flex flex-wrap gap-2">
+                    {viewingRfq.images.map((img: string, idx: number) => (
+                      <a
+                        key={idx}
+                        href={img}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block w-20 h-20 rounded-xl overflow-hidden border border-gray-200 hover:border-[#eb1c24]"
+                      >
+                        <img
+                          src={img}
+                          alt={`RFQ attachment ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
             <div className="border-t pt-3 space-y-2">
               <h3 className="font-bold text-xs uppercase text-gray-500">
