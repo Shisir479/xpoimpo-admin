@@ -152,13 +152,14 @@ const CategoryPage = () => {
   const handleProductAction = (action: string, id: string) => {
     if (action === "delete") {
       Swal.fire({
-        title: "Are you sure?",
-        text: "You won't be able to revert this!",
+        title: "Delete this product?",
+        text: "This action cannot be undone. The product will be permanently removed.",
         icon: "warning",
         showCancelButton: true,
-        confirmButtonColor: "#3085d6",
-        cancelButtonColor: "#d33",
-        confirmButtonText: "Yes, delete it!",
+        reverseButtons: true,
+        focusCancel: true,
+        confirmButtonText: "Yes, Delete",
+        cancelButtonText: "Cancel",
       }).then(async (result) => {
         if (result.isConfirmed) {
           try {

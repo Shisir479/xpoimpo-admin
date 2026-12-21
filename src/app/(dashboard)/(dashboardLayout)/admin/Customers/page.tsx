@@ -5,6 +5,7 @@ import { useGetAllUsersQuery } from "@/redux/featured/user/userApi";
 import { useAppSelector } from "@/redux/hooks";
 import { Users, CheckCircle2, Search, RefreshCw, Ban, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import Swal from "sweetalert2";
 
 export default function BuyersPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -40,7 +41,19 @@ export default function BuyersPage() {
   };
 
   const handleDeleteBuyer = async (userId: string) => {
-    if (!confirm("Are you sure you want to delete this buyer account?")) return;
+    const result = await Swal.fire({
+      title: "Delete this buyer account?",
+      text: "This action cannot be undone. The buyer account will be permanently removed.",
+      icon: "warning",
+      showCancelButton: true,
+      reverseButtons: true,
+      focusCancel: true,
+      confirmButtonText: "Yes, Delete",
+      cancelButtonText: "Cancel",
+    });
+
+    if (!result.isConfirmed) return;
+
     try {
       const res = await fetch(`${baseUrl}/user/${userId}`, {
         method: "DELETE",
@@ -50,7 +63,11 @@ export default function BuyersPage() {
       });
       const json = await res.json();
       if (json.success) {
-        toast.success("Buyer account deleted!");
+        Swal.fire({
+          title: "Deleted!",
+          text: "Buyer account deleted successfully.",
+          icon: "success",
+        });
         refetch();
       } else {
         toast.error(json.message || "Failed to delete buyer");

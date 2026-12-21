@@ -12,6 +12,8 @@ export interface Vendor {
   sales: string;
   tier?: string;
   shopId?: string | null;
+  logo?: string;
+  description?: string;
   city?: string;
   isFeaturedShop?: boolean;
   sortOrder?: number | null;
@@ -31,7 +33,14 @@ const vendorApi = baseApi.injectEndpoints({
       },
       providesTags: ["Vendors" as any],
     }),
+    deleteVendor: builder.mutation<any, string>({
+      query: (id) => ({
+        url: `/vendor/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Vendors" as any],
+    }),
   }),
 });
 
-export const { useGetAllVendorsQuery } = vendorApi;
+export const { useGetAllVendorsQuery, useDeleteVendorMutation } = vendorApi;
