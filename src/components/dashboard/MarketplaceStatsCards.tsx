@@ -50,36 +50,36 @@ export default function MarketplaceStatsCards({
   isLoading,
 }: StatsProps) {
   // 1. PRODUCT STATS
-  const productCards = [
-    {
-      title: "Total Products",
-      value: products?.total ?? 0,
-      icon: <Package className="w-5 h-5 text-blue-600" />,
-      bg: "bg-blue-50 text-blue-700 border-blue-200",
-      description: "All products listed on platform",
-    },
-    {
-      title: "Published Products",
-      value: products?.published ?? 0,
-      icon: <CheckCircle2 className="w-5 h-5 text-emerald-600" />,
-      bg: "bg-emerald-50 text-emerald-700 border-emerald-200",
-      description: "Active in public sourcing catalog",
-    },
-    {
-      title: "Pending Approval",
-      value: products?.pending ?? 0,
-      icon: <Clock className="w-5 h-5 text-amber-600" />,
-      bg: "bg-amber-50 text-amber-700 border-amber-200",
-      description: "Awaiting moderator review",
-    },
-    {
-      title: "Draft Products",
-      value: products?.draft ?? 0,
-      icon: <FileText className="w-5 h-5 text-slate-600" />,
-      bg: "bg-slate-50 text-slate-700 border-slate-200",
-      description: "Incomplete / draft vendor items",
-    },
-  ];
+  // const productCards = [
+  //   {
+  //     title: "Total Products",
+  //     value: products?.total ?? 0,
+  //     icon: <Package className="w-5 h-5 text-blue-600" />,
+  //     bg: "bg-blue-50 text-blue-700 border-blue-200",
+  //     description: "All products listed on platform",
+  //   },
+  //   {
+  //     title: "Published Products",
+  //     value: products?.published ?? 0,
+  //     icon: <CheckCircle2 className="w-5 h-5 text-emerald-600" />,
+  //     bg: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  //     description: "Active in public sourcing catalog",
+  //   },
+  //   {
+  //     title: "Pending Approval",
+  //     value: products?.pending ?? 0,
+  //     icon: <Clock className="w-5 h-5 text-amber-600" />,
+  //     bg: "bg-amber-50 text-amber-700 border-amber-200",
+  //     description: "Awaiting moderator review",
+  //   },
+  //   {
+  //     title: "Draft Products",
+  //     value: products?.draft ?? 0,
+  //     icon: <FileText className="w-5 h-5 text-slate-600" />,
+  //     bg: "bg-slate-50 text-slate-700 border-slate-200",
+  //     description: "Incomplete / draft vendor items",
+  //   },
+  // ];
 
   // 2. VENDOR STATS
   const vendorCards = [
@@ -133,26 +133,26 @@ export default function MarketplaceStatsCards({
       bg: "bg-rose-50 text-rose-700 border-rose-200",
       description: "Fresh inquiries with no quotes",
     },
-    {
-      title: "Pending Inquiries",
-      value: inquiries?.pending ?? 0,
-      icon: <Inbox className="w-5 h-5 text-orange-600" />,
-      bg: "bg-orange-50 text-orange-700 border-orange-200",
-      description: "In negotiation or open discussion",
-    },
-    {
-      title: "Responded Inquiries",
-      value: inquiries?.responded ?? 0,
-      icon: <Send className="w-5 h-5 text-green-600" />,
-      bg: "bg-green-50 text-green-700 border-green-200",
-      description: "Quotes sent or deal concluded",
-    },
+    // {
+    //   title: "Pending Inquiries",
+    //   value: inquiries?.pending ?? 0,
+    //   icon: <Inbox className="w-5 h-5 text-orange-600" />,
+    //   bg: "bg-orange-50 text-orange-700 border-orange-200",
+    //   description: "In negotiation or open discussion",
+    // },
+    // {
+    //   title: "Responded Inquiries",
+    //   value: inquiries?.responded ?? 0,
+    //   icon: <Send className="w-5 h-5 text-green-600" />,
+    //   bg: "bg-green-50 text-green-700 border-green-200",
+    //   description: "Quotes sent or deal concluded",
+    // },
   ];
 
   return (
     <div className="space-y-6">
       {/* ── Product Statistics ── */}
-      <div>
+      {/* <div>
         <div className="flex items-center gap-2 mb-3">
           <div className="w-2 h-2 rounded-full bg-blue-600" />
           <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider">
@@ -164,7 +164,7 @@ export default function MarketplaceStatsCards({
             <StatCard key={i} card={card} isLoading={isLoading} />
           ))}
         </div>
-      </div>
+      </div> */}
 
       {/* ── Vendor & Buyer Statistics ── */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
